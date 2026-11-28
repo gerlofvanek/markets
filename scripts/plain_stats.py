@@ -28,6 +28,7 @@ COIN_GECKO_IDS = {
     "FIRO": "zcoin", "DASH": "dash", "PIVX": "pivx", "WOW": "wownero",
     "DOGE": "dogecoin", "DCR": "decred", "NAV": "nav-coin", "NMC": "namecoin",
     "LTC_MWEB": "litecoin",
+    "ETH": "ethereum", "USDT0_STABLE": "tether", "USDC_ARC": "usd-coin",
 }
 
 RULE_MIN = 45

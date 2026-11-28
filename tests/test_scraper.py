@@ -88,7 +88,8 @@ def test_coin_decimals_overrides():
 def test_coin_tickers_cover_known_chains():
     # A regression here usually means BSX renumbered a coin upstream.
     expected = {1: "PART", 2: "BTC", 3: "LTC", 6: "XMR", 9: "WOW",
-                12: "DASH", 13: "FIRO", 18: "DOGE"}
+                12: "DASH", 13: "FIRO", 18: "DOGE",
+                19: "ETH", 20: "USDT0_STABLE", 21: "USDC_ARC"}
     for cid, ticker in expected.items():
         assert COIN_TICKERS[cid] == ticker
 

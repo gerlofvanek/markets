@@ -16,6 +16,7 @@ const COIN_GECKO_IDS = {
   FIRO:'zcoin', DASH:'dash', PIVX:'pivx', WOW:'wownero',
   DOGE:'dogecoin', DCR:'decred', NAV:'nav-coin', NMC:'namecoin',
   LTC_MWEB:'litecoin',
+  ETH:'ethereum', USDT0_STABLE:'tether', USDC_ARC:'usd-coin',
 };
 
 // name + brand colour per coin. Colours mirror the mockup and the project's existing palette.
@@ -36,6 +37,9 @@ const COIN_META = {
   NAV:{name:'Navcoin',       c:'#3399cc'},
   NMC:{name:'Namecoin',      c:'#1A6ABF'},
   LTC_MWEB:{name:'Litecoin MWEB', c:'#345d9d'},
+  ETH:{name:'Ethereum', c:'#627eea'},
+  USDT0_STABLE:{name:'USDT0 (Stable)', c:'#26a17b'},
+  USDC_ARC:{name:'USDC (Arc)', c:'#2775ca'},
 };
 function coinMeta(t){ return COIN_META[t] || {name:t, c:'#64748b'}; }
 
@@ -523,7 +527,7 @@ function renderHeatmap(){
     return;
   }
   let vMax = 0; coins.forEach(a => coins.forEach(b => { if(a!==b){ const v = heatLookup(liq,a,b); if(v>vMax) vMax=v; }}));
-  const label = c => c.replace('PART_BLIND','P_BLIND').replace('PART_ANON','P_ANON').replace('LTC_MWEB','LTC_MW');
+  const label = c => c.replace('PART_BLIND','P_BLIND').replace('PART_ANON','P_ANON').replace('LTC_MWEB','LTC_MW').replace('USDT0_STABLE','USDT0').replace('USDC_ARC','USDC');
   let html = '<thead><tr><th class="p-1"></th>' +
     coins.map(c=>`<th class="p-1 text-slate-400 font-medium text-[10px]">${escAttr(label(c))}</th>`).join('') + '</tr></thead><tbody>';
   for(const r of coins){

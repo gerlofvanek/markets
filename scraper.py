@@ -115,6 +115,8 @@ COIN_TICKERS = {
     6: "XMR", 7: "PART_BLIND", 8: "PART_ANON", 9: "WOW",
     11: "PIVX", 12: "DASH", 13: "FIRO", 14: "NAV",
     15: "LTC_MWEB", 17: "BCH", 18: "DOGE",
+    # Draft basicswap PR 882 (not on master yet): EVM coins.
+    19: "ETH", 20: "USDT0_STABLE", 21: "USDC_ARC",
 }
 
 # Coin decimal places. Most are 8 (BTC-style); XMR uses 12, WOW uses 11.
