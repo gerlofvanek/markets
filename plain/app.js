@@ -178,6 +178,15 @@ function offerUsdSize(o) {
   const p = coinUsd(o.coin_from);
   return p ? parseFloat(o.amount_from_str || 0) * p : 0;
 }
+function postedSplit(offers) {
+  let firm = 0, tip = 0;
+  offers.forEach(o => {
+    const usd = offerUsdSize(o);
+    if (o.amount_negotiable) tip += usd;
+    else firm += usd;
+  });
+  return { firm, tip, total: firm + tip };
+}
 function pairKey(a, b) { return a < b ? a + '/' + b : b + '/' + a; }
 function isExpired(o) {
   return (o.timestamp + (o.time_valid || 0)) <= Math.floor(Date.now() / 1000);
@@ -745,8 +754,7 @@ function suffix24h(delta, deltaPct) {
 function renderNow() {
   const d = latestOrderbook || {};
   const offers = liveOffers();
-  let liq = 0;
-  offers.forEach(o => { liq += offerUsdSize(o); });
+  const split = postedSplit(offers);
 
   const pairs = typeof d.unique_pairs === 'number' ? d.unique_pairs : new Set(
     offers.map(o => pairKey(o.coin_from, o.coin_to))
@@ -766,7 +774,9 @@ function renderNow() {
   const age = ts ? Math.floor(Date.now() / 1000) - ts : null;
 
   return [
-    kv('listed liquidity', f.fiatCompact(liq), suffix24h(null, dLiqPct)),
+    kv('posted size', f.fiatCompact(split.total), suffix24h(null, dLiqPct)),
+    kv('firm', f.fiatCompact(split.firm)),
+    kv('visible tip', f.fiatCompact(split.tip)),
     kv('active pairs', f.int(pairs), suffix24h(deltaVs24h(pairs, 'unique_pairs'))),
     kv('active makers', f.int(makers), suffix24h(deltaVs24h(makers, 'unique_makers'))),
     kv('live offers', f.int(offers.length), suffix24h(null, liveDeltaPct)),
@@ -1134,8 +1144,11 @@ function renderPairDetail(base, quote) {
     (o.coin_from === base && o.coin_to === quote) ||
     (o.coin_from === quote && o.coin_to === base)
   );
+  const split = postedSplit(pairOffers);
   stats.push(
-    kv('liquidity', f.fiatCompact(liq)),
+    kv('posted size', f.fiatCompact(split.total)),
+    kv('firm', f.fiatCompact(split.firm)),
+    kv('visible tip', f.fiatCompact(split.tip)),
     kv('live offers', f.int(count)),
     kv('nets', formatNetCounts(countLiveBySeen(pairOffers))),
   );

@@ -39,6 +39,7 @@
 </script>
 <style>
   body { font-feature-settings: "tnum" 1; }
+  .coin-icon { image-rendering: auto; }
   .tabular { font-variant-numeric: tabular-nums; }
   .depthbar { position:absolute; top:0; bottom:0; opacity:.16; z-index:0; }
   .bid-bar { right:0; background:#16a34a; }
@@ -154,7 +155,7 @@
       <span id="hl-pairs" class="font-semibold text-slate-800 dark:text-white">—</span> active pairs ·
       <span id="hl-makers" class="font-semibold text-slate-800 dark:text-white">—</span> makers ·
       <span id="hl-new" class="font-semibold text-slate-800 dark:text-white">—</span> new offers ·
-      <span id="hl-liq" class="font-semibold text-slate-800 dark:text-white">—</span> of live offers across the network.
+      <span id="hl-liq" class="font-semibold text-slate-800 dark:text-white">—</span> posted
     </p>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="hero-cards"></div>
   </section>
@@ -197,6 +198,7 @@
         <div>
           <div class="font-bold text-lg leading-tight" id="pair-name">—</div>
           <div class="text-xs text-slate-400" id="pair-sub"></div>
+          <div id="pair-size" class="mt-1.5 w-44"></div>
         </div>
       </div>
       <div>

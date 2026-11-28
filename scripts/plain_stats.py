@@ -636,13 +636,15 @@ def render_pair_txt(
     ]
     if not pair_offers:
         return f"{base}/{quote}\n\n(no live offers)\n"
-    liq = sum(offer_usd(o, prices) for o in pair_offers)
+    firm, tip = posted_split(pair_offers, prices)
     sp = pair_spread(offers, base, quote)
     lines = [
         f"{base} / {quote}",
         f"updated {book.get('updated_at', '—')}",
         "",
-        f"liquidity   {fiat_compact(liq)}",
+        f"posted size  {fiat_compact(firm + tip)}",
+        f"firm         {fiat_compact(firm)}",
+        f"visible tip  {fiat_compact(tip)}",
         f"live offers {len(pair_offers)}",
         f"nets        {format_net_counts(count_offers_by_seen(pair_offers))}",
     ]
@@ -662,8 +664,18 @@ def pair_file_slug(base: str, quote: str) -> str | None:
     return f"{base}-{quote}"
 
 
+def posted_split(offers: list[dict], prices: dict[str, float]) -> tuple[float, float]:
+    firm = tip = 0.0
+    for o in offers:
+        usd = offer_usd(o, prices)
+        if o.get("amount_negotiable"):
+            tip += usd
+        else:
+            firm += usd
+    return firm, tip
+
+
 def render_now_section(book: dict, offers: list[dict], prices: dict[str, float], manifest: list[dict], now: int) -> str:
-    liq = sum(offer_usd(o, prices) for o in offers)
     pairs = book.get("unique_pairs") or len({pair_key(o["coin_from"], o["coin_to"]) for o in offers if o.get("coin_from")})
     makers = book.get("unique_makers") or len({o["addr_from"] for o in offers if o.get("addr_from")})
     newest = sum(1 for o in book.get("offers", []) if o.get("timestamp", 0) >= now - 86400)
@@ -683,8 +695,11 @@ def render_now_section(book: dict, offers: list[dict], prices: dict[str, float],
     if past and past.get("active_offers"):
         live_delta = (len(offers) - int(past["active_offers"])) / int(past["active_offers"]) * 100
 
+    firm, tip = posted_split(offers, prices)
     lines = [
-        f"listed liquidity  {fiat_compact(liq)}",
+        f"posted size       {fiat_compact(firm + tip)}",
+        f"firm              {fiat_compact(firm)}",
+        f"visible tip       {fiat_compact(tip)}",
         f"active pairs      {int_fmt(pairs)}",
         f"active makers     {int_fmt(makers)}",
         f"live offers       {int_fmt(len(offers))}" + (f"  ({live_delta:+.1f}% vs 24h)" if live_delta else ""),

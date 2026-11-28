@@ -44,15 +44,15 @@ const COIN_META = {
 function coinMeta(t){ return COIN_META[t] || {name:t, c:'#64748b'}; }
 
 const COIN_ICONS = {
-  BTC:'Bitcoin-20.png', XMR:'Monero-20.png', LTC:'Litecoin-20.png',
-  BCH:'Bitcoin-Cash-20.png', PART:'Particl-20.png',
-  PART_BLIND:'Particl-Blind-20.png', PART_ANON:'Particl-Anon-20.png',
-  FIRO:'Firo-20.png', PIVX:'PIVX-20.png', WOW:'Wownero-20.png',
-  DASH:'Dash-20.png', DOGE:'Dogecoin-20.png', DCR:'Decred-20.png',
-  NMC:'Namecoin-20.png', LTC_MWEB:'Litecoin-MWEB-20.png',
-  ETH:'Ethereum-20.png',
-  USDT0_STABLE:'USDT0-(Stable)-20.png',
-  USDC_ARC:'USDC-(Arc)-20.png',
+  BTC:'Bitcoin.png', XMR:'Monero.png', LTC:'Litecoin.png',
+  BCH:'Bitcoin-Cash.png', PART:'Particl.png',
+  PART_BLIND:'Particl-Blind.png', PART_ANON:'Particl-Anon.png',
+  FIRO:'Firo.png', PIVX:'PIVX.png', WOW:'Wownero.png',
+  DASH:'Dash.png', DOGE:'Dogecoin.png', DCR:'Decred.png',
+  NMC:'Namecoin.png', LTC_MWEB:'Litecoin-MWEB.png',
+  ETH:'Ethereum.png',
+  USDT0_STABLE:'USDT0-(Stable).png',
+  USDC_ARC:'USDC-(Arc).png',
 };
 function coinIconSrc(sym){
   const file = COIN_ICONS[sym];
@@ -367,7 +367,7 @@ function filterByMaker(addr){
 function coinDot(sym, cls='w-5 h-5 text-[10px]'){
   const src = coinIconSrc(sym);
   if(src){
-    return `<img src="${escAttr(src)}" alt="" class="inline-block rounded-full object-cover shrink-0 ${cls}" />`;
+    return `<img src="${escAttr(src)}" alt="" class="coin-icon inline-block rounded-full object-cover shrink-0 ${cls}" />`;
   }
   const m = coinMeta(sym);
   const ch = escAttr(String(sym||'?').charAt(0));
@@ -378,7 +378,7 @@ function paintCoinIcon(el, sym){
   const src = coinIconSrc(sym);
   if(src){
     el.style.background = 'transparent';
-    el.innerHTML = `<img src="${escAttr(src)}" alt="" class="w-full h-full rounded-full object-cover" />`;
+    el.innerHTML = `<img src="${escAttr(src)}" alt="" class="coin-icon w-full h-full rounded-full object-cover" />`;
     return;
   }
   const m = coinMeta(sym);
@@ -489,13 +489,36 @@ function updateFreshnessPill(){
   label.textContent = 'Updated ' + f.ageShort(age) + ' ago';
 }
 
+function postedSplit(offers){
+  let firm = 0, tip = 0;
+  offers.forEach(o => {
+    const usd = offerUsdSize(o);
+    if(o.amount_negotiable) tip += usd;
+    else firm += usd;
+  });
+  return { firm, tip, total: firm + tip };
+}
+function sizeBar(split, compact){
+  const total = split.total;
+  const firmPct = total > 0 ? (split.firm / total) * 100 : 0;
+  const tipPct = total > 0 ? 100 - firmPct : 0;
+  return `<div class="${compact ? '' : 'mt-3'} h-1.5 rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
+      <div class="h-full bg-slate-700 dark:bg-slate-200" style="width:${firmPct}%"></div>
+      <div class="h-full bg-slate-400 dark:bg-slate-500" style="width:${tipPct}%"></div>
+    </div>
+    <div class="flex justify-between gap-2 text-[11px] text-slate-400 mt-1">
+      <span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
+      <span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
+    </div>`;
+}
+
 /* ============================================================================
    RENDER · HERO BAND
    ============================================================================ */
 function renderHero(){
   const d = latestOrderbook || {};
   const offers = liveOffers();
-  let liq = 0; offers.forEach(o=>{ liq += offerUsdSize(o); });
+  const split = postedSplit(offers);
   const pairs  = (typeof d.unique_pairs ==='number') ? d.unique_pairs  : getPairs().length;
   const makers = (typeof d.unique_makers==='number') ? d.unique_makers : new Set(offers.map(o=>o.addr_from).filter(Boolean)).size;
   const cutoff = Math.floor(Date.now()/1000) - 86400;
@@ -512,11 +535,9 @@ function renderHero(){
   set('hl-pairs',  f.int(pairs));
   set('hl-makers', f.int(makers));
   set('hl-new',    f.int(newest));
-  set('hl-liq',    f.fiatCompact(liq));
+  set('hl-liq',    f.fiatCompact(split.total));
 
   const cards = [
-    { k:'Listed liquidity', v:liq, fmt:'fiat', dir:dLiqPct, dpct:true, good:true,
-      tip:'Total USD value of all live (unexpired) offers on the network right now.' },
     { k:'Active pairs', v:pairs, fmt:'int', dir:dPairs, good:true,
       tip:'Distinct coin pairs that currently have at least one live offer.' },
     { k:'Active makers', v:makers, fmt:'int', dir:dMakers, good:true,
@@ -524,7 +545,17 @@ function renderHero(){
     { k:'New offers · 24h', v:newest, fmt:'int', dir:dActive, good:true,
       tip:'Offers whose timestamp is within the last 24h — a freshness / activity signal.' },
   ];
-  document.getElementById('hero-cards').innerHTML = cards.map(h=>{
+  const liqCard = `<div class="rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-5">
+      <div class="text-xs text-slate-400 flex items-center gap-1 mb-2">Listed size
+        <span class="info" data-tippy-content="${escAttr('Posted USD on live offers. Firm is a fixed amount. Tip is the visible slice of an offer marked amount-negotiable; the rest is not in the message.')}"><svg><use href="#i-info"/></svg></span></div>
+      <div class="text-3xl font-bold tabular leading-none" data-tippy-content="${escAttr(f.fiat(split.total))}">${escAttr(f.fiatCompact(split.total))}</div>
+      ${sizeBar(split)}
+      <div class="flex items-center gap-3 text-xs mt-3">
+        ${dirChip(dLiqPct, true, true)}
+        <span class="text-slate-400">vs&nbsp;last&nbsp;24h</span>
+      </div>
+    </div>`;
+  document.getElementById('hero-cards').innerHTML = liqCard + cards.map(h=>{
     const val  = h.fmt==='fiat' ? f.fiatCompact(h.v) : f.int(h.v);
     const full = h.fmt==='fiat' ? f.fiat(h.v)        : f.int(h.v);
     return `<div class="rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-5">
@@ -688,6 +719,13 @@ function selectPair(base, quote){
   set('pair-sub',  `${bm.name} priced in ${qm.name}`);
   paintCoinIcon(document.getElementById('pair-i1'), base);
   paintCoinIcon(document.getElementById('pair-i2'), quote);
+  const sizeEl = document.getElementById('pair-size');
+  if(sizeEl){
+    const pairSplit = postedSplit(liveOffers().filter(o =>
+      (o.coin_from === base && o.coin_to === quote) ||
+      (o.coin_from === quote && o.coin_to === base)));
+    sizeEl.innerHTML = sizeBar(pairSplit, true);
+  }
 
   const { bids, asks } = getBidsAsks(base, quote);
   window._book = { bids, asks };
