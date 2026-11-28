@@ -133,7 +133,7 @@ const f = {
     if(n>=1e3) return '$'+(n/1e3).toFixed(n>=1e4?0:1)+'K';
     if(n===0)  return '$0';
     if(n<1)    return '$'+n.toFixed(2);
-    return '$'+n.toLocaleString('en-US');
+    return '$'+Math.round(n).toLocaleString('en-US');
   },
   pct(n){ return (n>0?'+':'')+n.toFixed(2)+'%'; },
   int(n){ return n.toLocaleString('en-US'); },
@@ -500,15 +500,22 @@ function postedSplit(offers){
 }
 function sizeBar(split, compact){
   const total = split.total;
-  const firmPct = total > 0 ? (split.firm / total) * 100 : 0;
-  const tipPct = total > 0 ? 100 - firmPct : 0;
-  return `<div class="${compact ? '' : 'mt-3'} h-1.5 rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
-      <div class="h-full bg-slate-700 dark:bg-slate-200" style="width:${firmPct}%"></div>
-      <div class="h-full bg-slate-400 dark:bg-slate-500" style="width:${tipPct}%"></div>
+  let firmPct = total > 0 ? (split.firm / total) * 100 : 0;
+  let tipPct = total > 0 ? 100 - firmPct : 0;
+  // $118 of firm against a $306K tip is a fraction of a pixel. Keep any
+  // non-zero side wide enough to see.
+  const MIN = 6;
+  if(split.firm > 0 && split.tip > 0){
+    if(firmPct < MIN){ firmPct = MIN; tipPct = 100 - MIN; }
+    else if(tipPct < MIN){ tipPct = MIN; firmPct = 100 - MIN; }
+  }
+  return `<div class="${compact ? '' : 'mt-3'} rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" style="height:8px" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
+      <div class="h-full" style="width:${firmPct}%;background:#4D84F0"></div>
+      <div class="h-full" style="width:${tipPct}%;background:#f59e0b"></div>
     </div>
     <div class="flex justify-between gap-2 text-[11px] text-slate-400 mt-1">
-      <span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
-      <span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#4D84F0"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#f59e0b"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
     </div>`;
 }
 
