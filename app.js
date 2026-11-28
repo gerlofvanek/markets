@@ -43,6 +43,22 @@ const COIN_META = {
 };
 function coinMeta(t){ return COIN_META[t] || {name:t, c:'#64748b'}; }
 
+const COIN_ICONS = {
+  BTC:'Bitcoin-20.png', XMR:'Monero-20.png', LTC:'Litecoin-20.png',
+  BCH:'Bitcoin-Cash-20.png', PART:'Particl-20.png',
+  PART_BLIND:'Particl-Blind-20.png', PART_ANON:'Particl-Anon-20.png',
+  FIRO:'Firo-20.png', PIVX:'PIVX-20.png', WOW:'Wownero-20.png',
+  DASH:'Dash-20.png', DOGE:'Dogecoin-20.png', DCR:'Decred-20.png',
+  NMC:'Namecoin-20.png', LTC_MWEB:'Litecoin-MWEB-20.png',
+  ETH:'Ethereum-20.png',
+  USDT0_STABLE:'USDT0-(Stable)-20.png',
+  USDC_ARC:'USDC-(Arc)-20.png',
+};
+function coinIconSrc(sym){
+  const file = COIN_ICONS[sym];
+  return file ? 'images/coins/' + encodeURIComponent(file) : '';
+}
+
 // Mirrors basicswap/basicswap_util.py SwapTypes IntEnum.
 const SWAP_TYPES = {1:'Secret Hash',2:'Buyer First (legacy)',3:'Seller First 2-msg (legacy)',
                     4:'Buyer First 2-msg (legacy)',5:'Adaptor Sig',6:'BCH Adaptor'};
@@ -190,7 +206,7 @@ function renderCoinFilter(){
   const coins = liveCoins();
   let html = `<button type="button" data-coin="" class="${coinFilter.length ? off : on}">All coins</button>`;
   coins.forEach(c=>{
-    html += `<button type="button" data-coin="${escAttr(c)}" class="${coinFilter.includes(c) ? on : off}">${escAttr(c)}</button>`;
+    html += `<button type="button" data-coin="${escAttr(c)}" class="${coinFilter.includes(c) ? on : off} inline-flex items-center gap-1">${coinDot(c,'w-4 h-4 text-[8px]')}${escAttr(c)}</button>`;
   });
   wrap.innerHTML = html;
 }
@@ -349,9 +365,26 @@ function filterByMaker(addr){
 }
 
 function coinDot(sym, cls='w-5 h-5 text-[10px]'){
+  const src = coinIconSrc(sym);
+  if(src){
+    return `<img src="${escAttr(src)}" alt="" class="inline-block rounded-full object-cover shrink-0 ${cls}" />`;
+  }
   const m = coinMeta(sym);
   const ch = escAttr(String(sym||'?').charAt(0));
-  return `<span class="inline-grid place-items-center rounded-full text-white font-bold ${cls}" style="background:${m.c}">${ch}</span>`;
+  return `<span class="inline-grid place-items-center rounded-full text-white font-bold shrink-0 ${cls}" style="background:${m.c}">${ch}</span>`;
+}
+function paintCoinIcon(el, sym){
+  if(!el) return;
+  const src = coinIconSrc(sym);
+  if(src){
+    el.style.background = 'transparent';
+    el.innerHTML = `<img src="${escAttr(src)}" alt="" class="w-full h-full rounded-full object-cover" />`;
+    return;
+  }
+  const m = coinMeta(sym);
+  el.innerHTML = '';
+  el.textContent = String(sym||'?').charAt(0);
+  el.style.background = m.c;
 }
 function spreadClass(p){
   if(!isFinite(p) || p<0) return {cls:'text-slate-400', word:'—'};
@@ -653,9 +686,8 @@ function selectPair(base, quote){
 
   set('pair-name', `${base} / ${quote}`);
   set('pair-sub',  `${bm.name} priced in ${qm.name}`);
-  const i1 = document.getElementById('pair-i1'), i2 = document.getElementById('pair-i2');
-  if(i1){ i1.textContent = base[0]; i1.style.background = bm.c; }
-  if(i2){ i2.textContent = quote[0]; i2.style.background = qm.c; }
+  paintCoinIcon(document.getElementById('pair-i1'), base);
+  paintCoinIcon(document.getElementById('pair-i2'), quote);
 
   const { bids, asks } = getBidsAsks(base, quote);
   window._book = { bids, asks };
