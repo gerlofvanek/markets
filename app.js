@@ -627,9 +627,12 @@ function topPairs(limit){
   liveOffers().forEach(o=>{
     if(!o.coin_from || !o.coin_to) return;
     const k = pairKey(o.coin_from, o.coin_to);
-    if(!totals[k]) totals[k] = { liq:0, base: o.coin_from < o.coin_to ? o.coin_from : o.coin_to,
+    if(!totals[k]) totals[k] = { liq:0, firm:0, tip:0, base: o.coin_from < o.coin_to ? o.coin_from : o.coin_to,
                                         quote: o.coin_from < o.coin_to ? o.coin_to   : o.coin_from };
-    totals[k].liq += offerUsdSize(o);
+    const usd = offerUsdSize(o);
+    totals[k].liq += usd;
+    if(o.amount_negotiable) totals[k].tip += usd;
+    else totals[k].firm += usd;
   });
   return Object.values(totals).sort((a,b)=> b.liq - a.liq).slice(0, limit);
 }
@@ -682,9 +685,10 @@ function renderTickers(){
           <span class="flex -space-x-1">${coinDot(t.base)}${coinDot(t.quote)}</span>
           ${escAttr(t.base)}/${escAttr(t.quote)}
         </div>
-        <span class="text-xs text-slate-400">${f.fiatCompact(t.liq)} liq</span>
+        <span class="text-xs text-slate-400">${f.fiatCompact(t.liq)} posted</span>
       </div>
-      <div class="flex items-end justify-between gap-3">
+      ${sizeBar({ firm:t.firm, tip:t.tip, total:t.liq }, true)}
+      <div class="flex items-end justify-between gap-3 mt-2">
         <div>
           <div class="text-lg font-bold tabular">${bUsd ? f.fiat(bUsd) : '—'}</div>
           <div class="text-xs"><span class="${sp.cls}">${spreadPct==null?'spread n/a':sp.word+' '+spreadPct.toFixed(2)+'%'}</span></div>
