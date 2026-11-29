@@ -80,6 +80,9 @@ jobs:
           print('msgs_received', h.get('msgs_received'))
           "
 
+      - name: Refuse unsafe published text
+        run: python scripts/reject_unsafe_publish.py orderbook.json health.json snapshots
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"

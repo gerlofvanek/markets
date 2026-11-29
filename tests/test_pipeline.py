@@ -360,8 +360,18 @@ def test_publish_blanks_html_proof_address():
         "amount_from": 1, "amount_to": 1, "addr_from": "x",
         "proof_address": '"><not-an-address>',
     }
+    listener.offers["plain"] = {
+        "msg_id": "plain", "timestamp": now, "time_valid": 3600,
+        "coin_from": "LTC", "coin_to": "XMR",
+        "amount_from": 2, "amount_to": 3, "addr_from": "y",
+        "proof_address": "bc1qplainaddress",
+    }
     book = listener.get_orderbook_dict()
-    assert book["offers"][0]["proof_address"] == ""
+    by_id = {o["msg_id"]: o for o in book["offers"]}
+    assert by_id["ok"]["proof_address"] == ""
+    assert by_id["ok"]["has_proof"] is False
+    assert by_id["plain"]["proof_address"] == ""
+    assert by_id["plain"]["has_proof"] is True
     assert "<" not in json.dumps(book)
 
 

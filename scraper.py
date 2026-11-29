@@ -167,6 +167,18 @@ def publishable_proof_address(value) -> str:
     return value
 
 
+def apply_proof_policy(offer: dict) -> None:
+    """Never publish the address text. has_proof is true only for a plain address."""
+    kept = publishable_proof_address(offer.get("proof_address", ""))
+    if kept:
+        offer["has_proof"] = True
+    elif "has_proof" not in offer:
+        offer["has_proof"] = False
+    else:
+        offer["has_proof"] = bool(offer.get("has_proof"))
+    offer["proof_address"] = ""
+
+
 # ============================================================================
 # Crypto utilities (inlined from basicswap/util/smsg.py)
 # ============================================================================
@@ -970,7 +982,7 @@ class BSXOfferListener(P2PInterface):
             try:
                 proof_addr = proof_addr_raw.decode("ascii")
             except UnicodeDecodeError:
-                proof_addr = proof_addr_raw.hex()
+                proof_addr = ""
         nets_raw = decode_message_nets_field(getattr(offer, "message_nets", b""))
         offer_dict = {
             "msg_id": msg_id,
@@ -996,12 +1008,14 @@ class BSXOfferListener(P2PInterface):
             "auto_accept_type": getattr(offer, "auto_accept_type", 0),
             "time_valid": getattr(offer, "time_valid", 0),
             "rate": amount_to / amount_from if amount_from > 0 else 0,
-            "proof_address": publishable_proof_address(proof_addr),
+            "proof_address": proof_addr,
+            "has_proof": False,
             "addr_from": result.get("addr_from", ""),
             "message_nets": nets_raw,
             "networks": parse_message_nets(nets_raw),
             "seen_on": list(seen_on),
         }
+        apply_proof_policy(offer_dict)
         existing = self.offers.get(msg_id)
         if existing:
             merged = list(existing.get("seen_on") or [])
@@ -1058,7 +1072,7 @@ class BSXOfferListener(P2PInterface):
             if not valid_ticker(o.get("coin_from")) or not valid_ticker(o.get("coin_to")):
                 continue
             o2 = dict(o)
-            o2["proof_address"] = publishable_proof_address(o2.get("proof_address", ""))
+            apply_proof_policy(o2)
             o2["message_nets"] = o2.get("message_nets") or ""
             o2["networks"] = parse_message_nets(o2["message_nets"])
             o2["seen_on"] = normalize_seen_on(o2.get("seen_on"))
@@ -1302,7 +1316,7 @@ def merge_previous_offers(listener, path: str) -> int:
             log.warning(f"merge-from skipped {mid[:16]}: coin ticker is not publishable")
             continue
         o = dict(o)
-        o["proof_address"] = publishable_proof_address(o.get("proof_address", ""))
+        apply_proof_policy(o)
         o.pop("bid_count", None)
         o.pop("highest_bid", None)
         listener.offers[mid] = o

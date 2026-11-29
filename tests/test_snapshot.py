@@ -29,7 +29,7 @@ REQUIRED_OFFER_KEYS = {
     "rate", "swap_type", "time_valid", "addr_from", "bid_count",
     "min_bid_amount_str", "amount_negotiable", "rate_negotiable",
     "lock_type", "lock_value", "fee_rate_from", "fee_rate_to",
-    "auto_accept_type", "proof_address", "protocol_version",
+    "auto_accept_type", "proof_address", "has_proof", "protocol_version",
 }
 
 
@@ -52,8 +52,13 @@ def test_snapshot_per_offer_schema(snapshot):
     if not snapshot["offers"]:
         pytest.skip("snapshot has no offers")
     sample = snapshot["offers"][0]
-    missing = REQUIRED_OFFER_KEYS - set(sample.keys())
+    # has_proof is written on the next scrape. Older books still only have proof_address.
+    missing = (REQUIRED_OFFER_KEYS - {"has_proof"}) - set(sample.keys())
     assert not missing, f"offer missing keys consumed by app.js: {missing}"
+    for offer in snapshot["offers"]:
+        proof = offer.get("proof_address", "")
+        assert isinstance(proof, str)
+        assert "<" not in proof and "onerror" not in proof.lower()
 
 
 def test_snapshot_amount_strings_are_numeric(snapshot):
