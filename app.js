@@ -510,13 +510,13 @@ function sizeBar(split, compact){
     if(firmPct < MIN){ firmPct = MIN; tipPct = 100 - MIN; }
     else if(tipPct < MIN){ tipPct = MIN; firmPct = 100 - MIN; }
   }
-  return `<div class="${compact ? '' : 'mt-3'} rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" style="height:8px" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
-      <div class="h-full" style="width:${firmPct}%;background:#3E6299"></div>
-      <div class="h-full" style="width:${tipPct}%;background:#6E92C4"></div>
+  return `<div class="${compact ? '' : 'mt-3'} rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" style="height:4px" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
+      <div class="h-full bar-firm" style="width:${firmPct}%"></div>
+      <div class="h-full bar-tip" style="width:${tipPct}%"></div>
     </div>
     <div class="flex justify-between gap-2 text-[11px] text-slate-400 mt-1">
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#3E6299"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#6E92C4"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0 bar-firm" style="width:7px;height:7px"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0 bar-tip" style="width:7px;height:7px"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
     </div>`;
 }
 
