@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-29 07:58:54 UTC",
-  "timestamp": 1795939134,
+  "updated_at": "2026-11-29 08:01:26 UTC",
+  "timestamp": 1795939286,
   "threat_level": 1,
   "threat_label": "WATCH",
   "alerts": [
@@ -10,80 +10,79 @@
     }
   ],
   "scores": {
-    "snapshot_age_s": 1,
-    "foreign_smsg_ratio": 0.0,
-    "revoke_ratio": 0.97,
-    "msg_rate_per_s": 0.0,
-    "msg_rate_median_14": 34.73,
+    "snapshot_age_s": 0,
+    "foreign_smsg_ratio": 0.533,
+    "revoke_ratio": 1.1,
+    "msg_rate_per_s": 30.344,
+    "msg_rate_median_14": 33.85,
     "active_offers_median_14": 61
   },
   "health": {
-    "last_run_ts": 1795939134,
-    "last_run_iso": "2026-11-29 07:58:54 UTC",
-    "last_bsx_msg_ts": 1795935995,
-    "duration_s": 33,
+    "last_run_ts": 1795939286,
+    "last_run_iso": "2026-11-29 08:01:26 UTC",
+    "last_bsx_msg_ts": 1795937378,
+    "duration_s": 32,
     "peers_scraped": 1,
-    "msgs_received": 0,
-    "msgs_decrypted": 456,
-    "offers_parsed": 229,
-    "offers_merged_from_previous": 46,
-    "revokes_seen": 222,
-    "revokes_matched_offer": 210,
-    "revokes_orphan": 4027,
-    "revoked_offers_dropped": 210,
-    "buckets_requested": 0,
-    "wants_sent": 0,
-    "msg_rate_per_s": 0.0,
-    "nostr_relays_ok": 5,
-    "nostr_relays_failed": 0,
+    "msgs_received": 971,
+    "msgs_decrypted": 908,
+    "offers_parsed": 384,
+    "offers_merged_from_previous": 16,
+    "revokes_seen": 423,
+    "revokes_matched_offer": 291,
+    "revokes_orphan": 3946,
+    "revoked_offers_dropped": 291,
+    "buckets_requested": 46,
+    "wants_sent": 752,
+    "msg_rate_per_s": 30.344,
+    "nostr_relays_ok": 4,
+    "nostr_relays_failed": 1,
     "nostr_events": 456,
-    "nostr_offers": 229,
+    "nostr_offers": 228,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
     "ok": true
   },
   "stats": {
-    "msgs_received": 0,
-    "msgs_decrypted": 456,
-    "offers_parsed": 229,
-    "decrypt_errors": 0,
-    "not_for_us": 0,
+    "msgs_received": 971,
+    "msgs_decrypted": 908,
+    "offers_parsed": 384,
+    "decrypt_errors": 518,
+    "not_for_us": 518,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer": 229,
-      "type_15": 5,
-      "offer_revoke": 222
+      "offer": 476,
+      "offer_revoke": 423,
+      "type_15": 9
     },
-    "revokes_seen": 222,
-    "buckets_requested": 0,
-    "haves_received": 0,
-    "wants_sent": 0,
-    "offers_merged_from_previous": 46,
-    "nostr_relays_ok": 5,
-    "nostr_relays_failed": 0,
+    "revokes_seen": 423,
+    "buckets_requested": 46,
+    "haves_received": 46,
+    "wants_sent": 752,
+    "offers_merged_from_previous": 16,
+    "nostr_relays_ok": 4,
+    "nostr_relays_failed": 1,
     "nostr_events": 456,
-    "nostr_offers": 229,
+    "nostr_offers": 228,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
     "simplex_error": "FileNotFoundError: [Errno 2] No such file or directory: '.simplex-ci/bin/simplex-chat'",
-    "reposts_collapsed": 0,
-    "revoked_offers_dropped": 210,
+    "reposts_collapsed": 9,
+    "revoked_offers_dropped": 291,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 210,
-    "revokes_orphan": 4027
+    "revokes_matched_offer": 291,
+    "revokes_orphan": 3946
   },
   "market": {
-    "active_offers": 65,
-    "num_offers": 65,
-    "unique_makers": 46,
+    "active_offers": 63,
+    "num_offers": 100,
+    "unique_makers": 67,
     "unique_pairs": 17,
-    "last_bsx_msg_ts": 1795935995
+    "last_bsx_msg_ts": 1795937378
   },
   "trends": {
     "active_offers": [
-      68,
       64,
       62,
       61,
@@ -94,10 +93,10 @@
       57,
       57,
       67,
-      65
+      65,
+      63
     ],
     "msg_rate_per_s": [
-      36.219,
       36.062,
       35.375,
       34.906,
@@ -108,7 +107,8 @@
       32.594,
       31.031,
       30.719,
-      0.0
+      0.0,
+      30.344
     ],
     "invalid_revokes": [
       0,
@@ -130,58 +130,58 @@
       "addr": "Pt5MhaNCerh12us6dbZYoa6Gi6iRTJMfSU",
       "addr_short": "Pt5Mha\u2026MfSU",
       "offers": 19,
-      "pct": 29.2,
+      "pct": 30.2,
       "flagged": true
     },
     {
       "addr": "PpjWBpDV2QVXCem54MjKDh12rzyBGnr4Ms",
       "addr_short": "PpjWBp\u2026r4Ms",
       "offers": 2,
-      "pct": 3.1,
+      "pct": 3.2,
       "flagged": false
     },
     {
-      "addr": "PhwbkCNUAnEYusw2AzdH3Quo6xVNYhudfL",
-      "addr_short": "PhwbkC\u2026udfL",
+      "addr": "PdnrZ8jUy73sk6ioY7mdq31cYptELLpFDL",
+      "addr_short": "PdnrZ8\u2026pFDL",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     },
     {
-      "addr": "Pk66ZHwoojxZWWxQdnwys7ebPyhLWvfCSr",
-      "addr_short": "Pk66ZH\u2026fCSr",
+      "addr": "Phvmf5d4xMS6BAmhjYrB9Mnu2TjUQVUi1A",
+      "addr_short": "Phvmf5\u2026Ui1A",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     },
     {
-      "addr": "PrvNEXADxJyzv7KyYTxuPHpwpqUriVRJjJ",
-      "addr_short": "PrvNEX\u2026RJjJ",
+      "addr": "PdDuycD1Wh87HSMw6PZm2mhjqaMVnbynAN",
+      "addr_short": "PdDuyc\u2026ynAN",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     },
     {
-      "addr": "PaK7EiZEdo5GA6oxf85Uwxkvsbja1H4VQE",
-      "addr_short": "PaK7Ei\u20264VQE",
+      "addr": "Ppagnv4KcgyJr3Rx7z6DuCdgv1YksQQJGr",
+      "addr_short": "Ppagnv\u2026QJGr",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     },
     {
-      "addr": "PZKoMcBJ8SVkhQDWpeyWfUf7VQn34dNxyn",
-      "addr_short": "PZKoMc\u2026Nxyn",
+      "addr": "PnHNDjdh5q31njPkR9sKG1ncBRwqY8YPRE",
+      "addr_short": "PnHNDj\u2026YPRE",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     },
     {
-      "addr": "Pjyz72nyun34QRVNoX4rUHPiCTLFuFvGob",
-      "addr_short": "Pjyz72\u2026vGob",
+      "addr": "Ph68XHDjVnqSciFAmhASDA2ZbuoKsJQ2pC",
+      "addr_short": "Ph68XH\u2026Q2pC",
       "offers": 1,
-      "pct": 1.5,
+      "pct": 1.6,
       "flagged": false
     }
   ],
-  "bsx_messages": 451
+  "bsx_messages": 899
 }
