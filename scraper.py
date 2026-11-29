@@ -139,6 +139,25 @@ def valid_ticker(value) -> bool:
     return value in COIN_TICKERS.values()
 
 
+def unknown_coin_report(offers) -> tuple[list[int], int]:
+    """Coin ids in the published book that have no ticker in COIN_TICKERS.
+
+    Returns (sorted ids, number of offers that use at least one of them).
+    """
+    ids: set[int] = set()
+    offer_n = 0
+    for offer in offers or []:
+        touched = False
+        for key in ("coin_from_id", "coin_to_id"):
+            cid = offer.get(key)
+            if type(cid) is int and cid not in COIN_TICKERS:
+                ids.add(cid)
+                touched = True
+        if touched:
+            offer_n += 1
+    return sorted(ids), offer_n
+
+
 def publishable_proof_address(value) -> str:
     """Keep a plain address. Drop HTML and other text so it cannot be published."""
     if not isinstance(value, str) or not value or len(value) > 120:
@@ -1687,6 +1706,9 @@ def main():
                 "simplex_offers": listener.stats.get("simplex_offers", 0),
                 "ok": scrape_had_traffic(listener.stats),
             }
+            unknown_ids, unknown_offers = unknown_coin_report(book_dict.get("offers"))
+            health["unknown_coin_ids"] = unknown_ids
+            health["unknown_coin_offers"] = unknown_offers
             write_json_atomic(args.health_file, health)
         except Exception as e:
             log.warning(f"health-file write failed: {e}")

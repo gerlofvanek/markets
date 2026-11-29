@@ -106,6 +106,7 @@ let sparkCharts     = [];
 let unit            = 'usd';            // 'usd' | 'coin'
 let resolution      = '1';              // HIST_WINDOWS key: '1' | '7' | '30'
 let CUR             = null;             // {base, quote} of the selected pair
+let pairPinned      = false;           // true while a ?pair= link should stay selected
 let pollTimer       = null;
 let identityQuery   = '';             // filter offers by msg_id or addr_from
 let offersScope     = 'pair';         // 'pair' | 'all'
@@ -219,7 +220,7 @@ function applyCoinFilter(){
     return;
   }
   if(coinFilter.length === 2){
-    selectPair(coinFilter[0], coinFilter[1]);
+    selectPair(coinFilter[0], coinFilter[1], {push:true});
     return;
   }
   renderOffers();
@@ -510,12 +511,12 @@ function sizeBar(split, compact){
     else if(tipPct < MIN){ tipPct = MIN; firmPct = 100 - MIN; }
   }
   return `<div class="${compact ? '' : 'mt-3'} rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" style="height:8px" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
-      <div class="h-full" style="width:${firmPct}%;background:#2F6FE0"></div>
-      <div class="h-full" style="width:${tipPct}%;background:#4D84F0"></div>
+      <div class="h-full" style="width:${firmPct}%;background:#1E40AF"></div>
+      <div class="h-full" style="width:${tipPct}%;background:#BFDBFE"></div>
     </div>
     <div class="flex justify-between gap-2 text-[11px] text-slate-400 mt-1">
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#2F6FE0"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#4D84F0"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#1E40AF"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
+      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0" style="width:8px;height:8px;background:#BFDBFE"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
     </div>`;
 }
 
@@ -617,7 +618,7 @@ function renderHeatmap(){
   }
   t.innerHTML = html + '</tbody>';
   t.querySelectorAll('[data-base]').forEach(td => {
-    td.addEventListener('click', ()=> selectPair(td.dataset.base, td.dataset.quote));
+    td.addEventListener('click', ()=> selectPair(td.dataset.base, td.dataset.quote, {push:true}));
   });
 }
 
@@ -710,7 +711,7 @@ function renderTickers(){
     if(series.length>=2) miniSpark(document.getElementById('spark'+i), series, series[series.length-1]>=series[0]);
   });
   wrap.querySelectorAll('[data-base]').forEach(b=>{
-    b.addEventListener('click', ()=> selectPair(b.dataset.base, b.dataset.quote));
+    b.addEventListener('click', ()=> selectPair(b.dataset.base, b.dataset.quote, {push:true}));
   });
 }
 /* ============================================================================
@@ -721,8 +722,30 @@ function pickDefaultPair(){
   return list.length ? { base:list[0].base, quote:list[0].quote } : null;
 }
 
-function selectPair(base, quote){
+const PAIR_TOKEN = /^(?:[A-Z][A-Z0-9_]{0,15}|\?[0-9]{1,18})$/;
+function pairParam(){
+  try{
+    const q = new URLSearchParams(location.search).get('pair');
+    if(!q) return null;
+    const parts = q.trim().toUpperCase().split(/[-/]/);
+    if(parts.length !== 2 || parts[0] === parts[1]) return null;
+    if(!PAIR_TOKEN.test(parts[0]) || !PAIR_TOKEN.test(parts[1])) return null;
+    return { base: parts[0], quote: parts[1] };
+  }catch(e){ return null; }
+}
+function syncPairUrl(base, quote, push){
+  const want = base + '-' + quote;
+  const url = new URL(location.href);
+  if((url.searchParams.get('pair') || '').toUpperCase() === want) return;
+  url.searchParams.set('pair', want);
+  const next = url.pathname + url.search + url.hash;
+  history[push ? 'pushState' : 'replaceState']({ pair: want }, '', next);
+}
+
+function selectPair(base, quote, opts){
+  if(opts && opts.push) pairPinned = false;
   CUR = { base, quote };
+  syncPairUrl(base, quote, !!(opts && opts.push));
   const bm = coinMeta(base), qm = coinMeta(quote);
   const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent = v; };
 
@@ -785,6 +808,7 @@ function renderHeaderPrice(){
   const priceEl = document.getElementById('pair-price');
   const subEl   = document.getElementById('pair-priceSub');
   const lblEl   = document.getElementById('chart-unit-label');
+  const titleEl = document.getElementById('chart-title');
   if(unit==='usd'){
     if(priceEl) priceEl.textContent = bUsd ? f.fiat(bUsd) : '—';
     if(subEl)   subEl.innerHTML     = midCoin ? `<span class="text-slate-400">≈ ${f.coin(midCoin)} ${escAttr(quote)}</span>` : '<span class="text-slate-400">price unknown</span>';
@@ -792,7 +816,8 @@ function renderHeaderPrice(){
     if(priceEl) priceEl.textContent = midCoin ? f.coin(midCoin)+' '+quote : '—';
     if(subEl)   subEl.innerHTML     = bUsd ? `<span class="text-slate-400">≈ ${f.fiat(bUsd)}</span>` : '';
   }
-  if(lblEl) lblEl.textContent = unit==='usd' ? '(USD equivalent)' : `(in ${quote})`;
+  if(titleEl) titleEl.textContent = base + ' market price';
+  if(lblEl) lblEl.textContent = unit==='usd' ? '(USD)' : `(USD, shown in ${quote})`;
 }
 
 function renderBook(){
@@ -1134,6 +1159,9 @@ function renderAdvanced(){
     {k:'Nostr relays',     v: (s.nostr_relays_ok||0)+'/'+((s.nostr_relays_ok||0)+(s.nostr_relays_failed||0) || '—'), tip:'Relays that completed a subscribe this scrape vs attempted.'},
     {k:'SimpleX msgs',     v: f.int(s.simplex_messages||0), tip:'Base64 SMSG blobs pulled from the SimpleX #bsx group this run.'},
     {k:'SimpleX offers',   v: f.int(s.simplex_offers||0), tip:'Offers first seen or newly attributed to SimpleX this run.'},
+    {k:'Unknown coins',   v: Array.isArray(h.unknown_coin_ids) ? (h.unknown_coin_ids.length ? h.unknown_coin_ids.map(id => '?'+id).join(', ') : 'none') : '—',
+      cls: (h.unknown_coin_ids||[]).length ? 'text-amber-500' : '',
+      tip:'Coin ids in this book with no ticker yet. A new id here is a coin BasicSwap added that this site has not mapped.'},
   ];
   document.getElementById('adv-body').innerHTML = fields.map(a=>`
     <div class="rounded-xl bg-slate-50 dark:bg-ink-700/50 p-3">
@@ -1221,8 +1249,8 @@ function renderAll(){
   renderCoinFilter();
   // Re-select the same pair if it still exists; otherwise pick the deepest one.
   // A two-coin filter wins so BCH+XMR stays on that pair after refresh.
-  let next = (coinFilter.length === 2) ? { base: coinFilter[0], quote: coinFilter[1] } : CUR;
-  if(next && coinFilter.length !== 2){
+  let next = (!pairPinned && coinFilter.length === 2) ? { base: coinFilter[0], quote: coinFilter[1] } : CUR;
+  if(next && !pairPinned && coinFilter.length !== 2){
     const still = liveOffers().some(o =>
       (o.coin_from===next.base && o.coin_to===next.quote) ||
       (o.coin_from===next.quote && o.coin_to===next.base)
@@ -1283,7 +1311,7 @@ function wire(){
     const pairBtn = e.target.closest('.offers-pick-pair');
     if(pairBtn){
       e.preventDefault();
-      selectPair(pairBtn.dataset.base, pairBtn.dataset.quote);
+      selectPair(pairBtn.dataset.base, pairBtn.dataset.quote, {push:true});
       setOffersScope('pair');
       return;
     }
@@ -1291,6 +1319,12 @@ function wire(){
     if(!btn) return;
     e.preventDefault();
     filterByMaker(btn.dataset.maker);
+  });
+  window.addEventListener('popstate', ()=>{
+    const p = pairParam();
+    if(!p) return;
+    pairPinned = true;
+    selectPair(p.base, p.quote);
   });
   document.addEventListener('keydown', e=>{
     if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1324,6 +1358,8 @@ function wire(){
    BOOT
    ============================================================================ */
 (async function init(){
+  const fromUrl = pairParam();
+  if(fromUrl){ CUR = fromUrl; pairPinned = true; }
   try{ const u = localStorage.getItem('bsx-mkts-unit'); if(u==='usd'||u==='coin') unit = u; } catch(e){}
   try{ const s = localStorage.getItem('bsx-mkts-offers-scope'); if(s==='all'||s==='pair') offersScope = s; } catch(e){}
   try{ const n = localStorage.getItem('bsx-mkts-net-filter'); if(n==='smsg'||n==='nostr'||n==='simplex') networkFilter = n; } catch(e){}

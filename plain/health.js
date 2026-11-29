@@ -37,6 +37,11 @@ async function loadHealth() {
     if (health.offers_seen != null) lines.push('offers seen     ' + health.offers_seen);
     if (health.active_offers != null) lines.push('active offers   ' + health.active_offers);
     if (health.errors?.length) lines.push('errors          ' + health.errors.join('; '));
+    if (Array.isArray(health.unknown_coin_ids)) {
+      lines.push('unknown coins   ' + (health.unknown_coin_ids.length
+        ? health.unknown_coin_ids.map(id => '?' + id).join(', ')
+        : 'none'));
+    }
     html += hr('=', w)
       + '<p class="section">health.json</p>\n'
       + '<pre class="data">' + esc(lines.join('\n') || JSON.stringify(health, null, 2)) + '</pre>\n';

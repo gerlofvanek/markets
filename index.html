@@ -225,7 +225,11 @@
       <div class="lg:col-span-2 space-y-5">
         <div>
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400">Price <span id="chart-unit-label" class="text-slate-400">(USD)</span></h3>
+            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+              <span id="chart-title">Market price</span>
+              <span id="chart-unit-label" class="text-slate-400 font-normal">(USD)</span>
+              <span class="info" data-tippy-content="External market price of the base coin. This is not the swap rate in the order book."><svg><use href="#i-info"/></svg></span>
+            </h3>
             <div class="flex gap-1 text-[11px]" id="res-buttons">
               <button class="res px-2 py-0.5 rounded bg-brand text-white" data-res="1D">1D</button>
               <button class="res px-2 py-0.5 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-ink-700" data-res="1W">1W</button>

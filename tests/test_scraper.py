@@ -28,6 +28,7 @@ from scraper import (  # noqa: E402
     OfferMessage,
     decode_varint,
     format_amount,
+    unknown_coin_report,
     hash160,
     pkh_to_address,
     ripemd160,
@@ -83,6 +84,19 @@ def test_coin_decimals_overrides():
     assert COIN_DECIMALS[9] == 11          # WOW
     assert COIN_DECIMALS.get(2, DEFAULT_DECIMALS) == 8   # BTC default
     assert DEFAULT_DECIMALS == 8
+
+
+def test_unknown_coin_report_lists_unmapped_ids():
+    offers = [
+        {"coin_from_id": 2, "coin_to_id": 6},
+        {"coin_from_id": 720, "coin_to_id": 2},
+        {"coin_from_id": 6, "coin_to_id": 721},
+        {"coin_from_id": "ETH", "coin_to_id": None},
+    ]
+    ids, n = unknown_coin_report(offers)
+    assert ids == [720, 721]
+    assert n == 2
+    assert unknown_coin_report([]) == ([], 0)
 
 
 def test_coin_tickers_cover_known_chains():
