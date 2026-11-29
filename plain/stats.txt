@@ -1,21 +1,21 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-11-29 01:22:56 UTC
+2026-11-29 01:24:53 UTC
 
 =============================================
 
 Now
 
-posted size       $372K
+posted size       $282K
 firm              $118
-visible tip       $372K
+visible tip       $282K
 active pairs      16
-active makers     102
-live offers       86  (+68.6% vs 24h)
-new offers · 24h   153
-snapshot age      1s
-live by net       SMSG 83 · Nostr 10 · SimpleX 0
+active makers     105
+live offers       88  (+72.5% vs 24h)
+new offers · 24h   155
+snapshot age      0s
+live by net       SMSG 85 · Nostr 10 · SimpleX 0
 
 =============================================
 
@@ -23,18 +23,18 @@ Top pairs
 
  #  Pair        Liq    %  Bar                Spread   N  Δ24h  Trend   
 --  --------  -----  ---  ------------  -----------  --  ----  --------
- 1  BTC/XMR   $284K  76%  ############    — -200.0%  33   -17  ▃▂··▂▄▄▇
- 2  BTC/LTC    $45K  12%  ##              fair 2.5%   7    -6  ········
- 3  LTC/XMR    $33K   9%  #               fair 1.0%  11   -19  ▂▂▂··▇▇▇
+ 1  BTC/XMR   $173K  61%  ############    — -200.0%  34   -17  ▁··▁▂▂▄▇
+ 2  LTC/XMR    $54K  19%  ####            fair 1.0%  11   -20  ▂▂··▆▆▆▇
+ 3  BTC/LTC    $45K  16%  ###             fair 2.5%   7    -6  ·······▇
  4  LTC/WOW   $6.6K   2%                wide 114.9%   7     0  ········
- 5  BCH/XMR   $1.2K   0%                  fair 2.3%   3    +1  ········
- 6  DASH/LTC   $456   0%                  wide 4.5%   2    +2  ········
- 7  LTC/PART   $413   0%                 wide 61.4%   2    +2  ········
- 8  BCH/LTC    $396   0%                  fair 2.8%   2     0  ········
- 9  BTC/PART   $252   0%                 wide 61.6%   2    +2  ········
-10  BTC/DASH   $222   0%                          —   1    +1  ········
+ 5  BCH/XMR   $1.2K   0%                  fair 1.2%   3    +1  ········
+ 6  DASH/LTC   $456   0%                  wide 4.5%   2    +2  ·······▇
+ 7  PART/XMR   $424   0%                 wide 65.4%   2    +2  ·······▇
+ 8  LTC/PART   $413   0%                 wide 61.4%   2    +2  ·······▇
+ 9  BCH/LTC    $396   0%                  fair 2.8%   2     0  ········
+10  BTC/PART   $252   0%                 wide 61.6%   2    +2  ·······▇
 
-$372K shown · $372K total · top 10 pairs
+$282K shown · $282K total · top 10 pairs
 
 =============================================
 
@@ -43,22 +43,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
- 86|           #
- 81|#   ##   ###
- 76|############
+ 88|           #
+ 72|           #
+ 57|############
 
 total offers
-159|           #
-154|    ##   ###
-148|############
+161|           #
+145|           #
+129|############
 
 active pairs
- 16|            
- 16|            
- 15|############
+ 16|           #
+ 12|           #
+  8|############
    +------------
     29/1129/1129/1129/1129/1129/1129/1129/1129/1129/1129/11*29/11
-now 86 live · 159 total · 16 pairs
+now 88 live · 161 total · 16 pairs
 
 =============================================
 
@@ -66,9 +66,9 @@ Liquidity by coin
 
 Coin    Liq  Bar         
 ----  -----  ------------
-XMR   $214K  ############
-BTC   $125K  #######     
-LTC    $32K  ##          
+BTC   $125K  ############
+XMR   $124K  ############
+LTC    $32K  ###         
 BCH    $582              
 PART   $435              
 DASH    $31              
@@ -79,11 +79,11 @@ WOW      $0
 
 Offer freshness
 
-<1h  66
+<1h  68
 1–6h  2
 6–24h  12
 >24h  6
-<6h left  67
+<6h left  69
 
 =============================================
 
@@ -91,14 +91,14 @@ New offers · 24h
 
 Pair       New
 ---------  ---
-BTC/XMR    +31
+BTC/XMR    +32
 LTC/XMR    +11
 BTC/LTC     +7
 BTC/WOW     +6
 LTC/WOW     +6
 BCH/XMR     +3
-DASH/PART   +2
-BTC/PART    +2
+BCH/LTC     +2
+PART/PIVX   +2
 
 =============================================
 
@@ -106,9 +106,9 @@ Makers
 
 Maker      Offers    Liq  Pairs
 ---------  ------  -----  -----
-PnL9…feN7       4  $133K      3
 PsA2…M9vM       1   $73K      1
 Pnk3…hKgQ       1   $59K      1
+PnL9…feN7       4   $48K      3
 PaQz…8vyv       1   $21K      1
 PoXQ…KUTo       1   $18K      1
 Pj3o…Pghq       1   $13K      1
@@ -119,14 +119,16 @@ Phy6…xreN       1  $6.6K      1
 
 Since last snapshot
 
-since previous snapshot (20261129T012108Z.json)
-live offers  +4  (82 → 86)
-total offers +4  (155 → 159)
-pairs         unchanged
+since previous snapshot (20261129T012256Z.json)
+live offers  +22  (66 → 88)
+total offers +22  (139 → 161)
+pairs gained  BTC/DASH, BTC/PART, DASH/LTC, DASH/PART, LTC/PART, LTC/PIVX…
 
 pair offer churn (top)
-  BTC/XMR      +4  (60 → 64)
+  BTC/XMR      +5  (61 → 66)
+  BTC/LTC      +2  (19 → 21)
+  LTC/XMR      +1  (37 → 38)
 
 ---------------------------------------------
-market data last fetched at: 2026-11-29 01:22:56 UTC
+market data last fetched at: 2026-11-29 01:24:53 UTC
 plain view: /plain/ · full view: /
