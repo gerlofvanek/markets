@@ -1,43 +1,38 @@
 {
-  "updated_at": "2026-11-29 14:36:55 UTC",
-  "timestamp": 1795963015,
-  "threat_level": 1,
-  "threat_label": "WATCH",
-  "alerts": [
-    {
-      "level": "warn",
-      "msg": "Maker spam: 1 address(es) with \u226510 offers"
-    }
-  ],
+  "updated_at": "2026-11-29 14:42:57 UTC",
+  "timestamp": 1795963377,
+  "threat_level": 0,
+  "threat_label": "LOW",
+  "alerts": [],
   "scores": {
-    "snapshot_age_s": 0,
-    "foreign_smsg_ratio": 0.0,
-    "revoke_ratio": 0.84,
-    "msg_rate_per_s": 0.0,
-    "msg_rate_median_14": 25.44,
-    "active_offers_median_14": 56
+    "snapshot_age_s": 1,
+    "foreign_smsg_ratio": 0.457,
+    "revoke_ratio": 0.83,
+    "msg_rate_per_s": 24.594,
+    "msg_rate_median_14": 25.11,
+    "active_offers_median_14": 57
   },
   "health": {
-    "last_run_ts": 1795963015,
-    "last_run_iso": "2026-11-29 14:36:55 UTC",
-    "last_bsx_msg_ts": 1795959852,
+    "last_run_ts": 1795963377,
+    "last_run_iso": "2026-11-29 14:42:57 UTC",
+    "last_bsx_msg_ts": 1795963259,
     "duration_s": 32,
     "peers_scraped": 1,
-    "msgs_received": 0,
-    "msgs_decrypted": 81,
-    "offers_parsed": 44,
-    "offers_merged_from_previous": 53,
-    "revokes_seen": 37,
-    "revokes_matched_offer": 25,
-    "revokes_orphan": 5191,
-    "revoked_offers_dropped": 25,
-    "buckets_requested": 0,
-    "wants_sent": 0,
-    "msg_rate_per_s": 0.0,
+    "msgs_received": 787,
+    "msgs_decrypted": 532,
+    "offers_parsed": 258,
+    "offers_merged_from_previous": 8,
+    "revokes_seen": 215,
+    "revokes_matched_offer": 138,
+    "revokes_orphan": 5101,
+    "revoked_offers_dropped": 138,
+    "buckets_requested": 44,
+    "wants_sent": 460,
+    "msg_rate_per_s": 24.594,
     "nostr_relays_ok": 4,
     "nostr_relays_failed": 1,
-    "nostr_events": 81,
-    "nostr_offers": 44,
+    "nostr_events": 105,
+    "nostr_offers": 56,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
@@ -46,61 +41,59 @@
     "unknown_coin_offers": 0
   },
   "stats": {
-    "msgs_received": 0,
-    "msgs_decrypted": 81,
-    "offers_parsed": 44,
-    "decrypt_errors": 0,
-    "not_for_us": 0,
+    "msgs_received": 787,
+    "msgs_decrypted": 532,
+    "offers_parsed": 258,
+    "decrypt_errors": 360,
+    "not_for_us": 360,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer": 44,
-      "offer_revoke": 37
+      "offer": 314,
+      "offer_revoke": 215,
+      "type_15": 3
     },
-    "revokes_seen": 37,
-    "buckets_requested": 0,
-    "haves_received": 0,
-    "wants_sent": 0,
-    "offers_merged_from_previous": 53,
+    "revokes_seen": 215,
+    "buckets_requested": 44,
+    "haves_received": 44,
+    "wants_sent": 460,
+    "offers_merged_from_previous": 8,
     "nostr_relays_ok": 4,
     "nostr_relays_failed": 1,
-    "nostr_events": 81,
-    "nostr_offers": 44,
+    "nostr_events": 105,
+    "nostr_offers": 56,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
     "simplex_error": "FileNotFoundError: [Errno 2] No such file or directory: '.simplex-ci/bin/simplex-chat'",
     "reposts_collapsed": 0,
-    "revoked_offers_dropped": 25,
+    "revoked_offers_dropped": 138,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 25,
-    "revokes_orphan": 5191
+    "revokes_matched_offer": 138,
+    "revokes_orphan": 5101
   },
   "market": {
     "active_offers": 72,
-    "num_offers": 72,
-    "unique_makers": 60,
-    "unique_pairs": 15,
-    "last_bsx_msg_ts": 1795959852
+    "num_offers": 128,
+    "unique_makers": 102,
+    "unique_pairs": 11,
+    "last_bsx_msg_ts": 1795963259
   },
   "trends": {
     "active_offers": [
-      52,
-      55,
-      56,
       54,
       53,
       56,
       58,
       58,
-      70,
-      81,
-      77,
+      62,
+      59,
+      55,
+      50,
+      74,
+      73,
       72
     ],
     "msg_rate_per_s": [
-      26.75,
-      26.125,
-      25.0,
       25.806,
       26.387,
       25.645,
@@ -109,7 +102,10 @@
       24.188,
       25.226,
       0.0,
-      0.0
+      0.0,
+      25.323,
+      24.406,
+      25.387
     ],
     "invalid_revokes": [
       0,
@@ -130,9 +126,16 @@
     {
       "addr": "Pt5MhaNCerh12us6dbZYoa6Gi6iRTJMfSU",
       "addr_short": "Pt5Mha\u2026MfSU",
-      "offers": 12,
-      "pct": 16.7,
-      "flagged": true
+      "offers": 3,
+      "pct": 4.2,
+      "flagged": false
+    },
+    {
+      "addr": "PnL9Hn2M1gP95ZAbSAbxKjc6nhwiLEfeN7",
+      "addr_short": "PnL9Hn\u2026feN7",
+      "offers": 3,
+      "pct": 4.2,
+      "flagged": false
     },
     {
       "addr": "PpjWBpDV2QVXCem54MjKDh12rzyBGnr4Ms",
@@ -142,47 +145,40 @@
       "flagged": false
     },
     {
-      "addr": "PjHzi7PJz17pMgK4w2g5gdKYWyCRFrm3Qr",
-      "addr_short": "PjHzi7\u2026m3Qr",
+      "addr": "PZyMtBoN8uZW47pxLrXfQaQf9pNfLueRcS",
+      "addr_short": "PZyMtB\u2026eRcS",
+      "offers": 2,
+      "pct": 2.8,
+      "flagged": false
+    },
+    {
+      "addr": "Phvmf5d4xMS6BAmhjYrB9Mnu2TjUQVUi1A",
+      "addr_short": "Phvmf5\u2026Ui1A",
       "offers": 1,
       "pct": 1.4,
       "flagged": false
     },
     {
-      "addr": "PceKk6PU3AkyPtBTAoPePw6TffWSoVePHe",
-      "addr_short": "PceKk6\u2026ePHe",
+      "addr": "PdDuycD1Wh87HSMw6PZm2mhjqaMVnbynAN",
+      "addr_short": "PdDuyc\u2026ynAN",
       "offers": 1,
       "pct": 1.4,
       "flagged": false
     },
     {
-      "addr": "PdyRCTt4Lkr8eoBKZS8fHS1VeSVYhwb9M1",
-      "addr_short": "PdyRCT\u2026b9M1",
+      "addr": "Ppagnv4KcgyJr3Rx7z6DuCdgv1YksQQJGr",
+      "addr_short": "Ppagnv\u2026QJGr",
       "offers": 1,
       "pct": 1.4,
       "flagged": false
     },
     {
-      "addr": "PhBPptGfSU4LqfUGs7jG35Vcw6Ai5ZgmH1",
-      "addr_short": "PhBPpt\u2026gmH1",
-      "offers": 1,
-      "pct": 1.4,
-      "flagged": false
-    },
-    {
-      "addr": "PeUTm162Mm3UCMEHF8hR4Tgyd5EURXcvnd",
-      "addr_short": "PeUTm1\u2026cvnd",
-      "offers": 1,
-      "pct": 1.4,
-      "flagged": false
-    },
-    {
-      "addr": "PmLgS8uWZRH6cJTM6CXF2oKdsQNbMfoi6P",
-      "addr_short": "PmLgS8\u2026oi6P",
+      "addr": "PnHNDjdh5q31njPkR9sKG1ncBRwqY8YPRE",
+      "addr_short": "PnHNDj\u2026YPRE",
       "offers": 1,
       "pct": 1.4,
       "flagged": false
     }
   ],
-  "bsx_messages": 81
+  "bsx_messages": 529
 }
