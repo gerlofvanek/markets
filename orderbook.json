@@ -1,41 +1,41 @@
 {
-  "timestamp": 1796063219,
-  "updated_at": "2026-11-30 18:26:59 UTC",
+  "timestamp": 1796063276,
+  "updated_at": "2026-11-30 18:27:56 UTC",
   "num_offers": 166,
-  "active_offers": 88,
-  "unique_makers": 136,
+  "active_offers": 86,
+  "unique_makers": 135,
   "unique_pairs": 16,
   "last_bsx_msg_ts": 1796063175,
   "stats": {
-    "msgs_received": 702,
-    "msgs_decrypted": 577,
-    "offers_parsed": 283,
+    "msgs_received": 697,
+    "msgs_decrypted": 573,
+    "offers_parsed": 282,
     "decrypt_errors": 247,
     "not_for_us": 247,
     "parse_errors": 0,
     "message_type_counts": {
       "offer": 346,
-      "offer_revoke": 218,
-      "type_15": 13
+      "offer_revoke": 216,
+      "type_15": 11
     },
-    "revokes_seen": 218,
+    "revokes_seen": 216,
     "buckets_requested": 42,
     "haves_received": 42,
-    "wants_sent": 412,
+    "wants_sent": 409,
     "offers_merged_from_previous": 7,
-    "nostr_relays_ok": 4,
-    "nostr_relays_failed": 1,
-    "nostr_events": 152,
-    "nostr_offers": 63,
+    "nostr_relays_ok": 5,
+    "nostr_relays_failed": 0,
+    "nostr_events": 153,
+    "nostr_offers": 64,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
     "simplex_error": "FileNotFoundError: [Errno 2] No such file or directory: '.simplex-ci/bin/simplex-chat'",
     "reposts_collapsed": 0,
-    "revoked_offers_dropped": 124,
+    "revoked_offers_dropped": 123,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 124,
-    "revokes_orphan": 9458
+    "revokes_matched_offer": 123,
+    "revokes_orphan": 9459
   },
   "offers": [
     {
@@ -287,43 +287,6 @@
       "proof_address": "",
       "has_proof": false,
       "addr_from": "PfJyX1DcA1JydN6FAzi9V1cNtMnaaR6Q4w",
-      "message_nets": "smsg",
-      "networks": [
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b0db1c77454961df70f66c0e9642dafc006228c2f8a74c7",
-      "timestamp": 1796059591,
-      "protocol_version": 8,
-      "coin_from": "BTC",
-      "coin_to": "XMR",
-      "coin_from_id": 2,
-      "coin_to_id": 6,
-      "amount_from": 1227603,
-      "amount_to": 2332445700000,
-      "amount_from_str": "0.01227603",
-      "amount_to_str": "2.332445700000",
-      "min_bid_amount": 100000,
-      "min_bid_amount_str": "0.00100000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 3000,
-      "fee_rate_to": 20000000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 1900000.0,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Pr8GfTgYoA9EEwWhTPYGJyhkQkwK3PAaFG",
       "message_nets": "smsg",
       "networks": [
         "smsg"
@@ -2868,6 +2831,43 @@
       "highest_bid": null
     },
     {
+      "msg_id": "000000006b0db953796893b4da56a0d146862f30decbd994bdbcca18",
+      "timestamp": 1796061523,
+      "protocol_version": 8,
+      "coin_from": "XMR",
+      "coin_to": "LTC",
+      "coin_from_id": 6,
+      "coin_to_id": 3,
+      "amount_from": 50000000000000,
+      "amount_to": 45825884950,
+      "amount_from_str": "50.000000000000",
+      "amount_to_str": "458.25884950",
+      "min_bid_amount": 10000000000,
+      "min_bid_amount_str": "0.010000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.000916517699,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PnL9Hn2M1gP95ZAbSAbxKjc6nhwiLEfeN7",
+      "message_nets": "smsg",
+      "networks": [
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
       "msg_id": "000000006b0db9d1ed4aa1787a185b8d68d4d2518e9f310c4c04a497",
       "timestamp": 1796061649,
       "protocol_version": 1,
@@ -4387,7 +4387,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
