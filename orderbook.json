@@ -1,41 +1,41 @@
 {
-  "timestamp": 1796080575,
-  "updated_at": "2026-11-30 23:16:15 UTC",
-  "num_offers": 187,
+  "timestamp": 1796080625,
+  "updated_at": "2026-11-30 23:17:05 UTC",
+  "num_offers": 188,
   "active_offers": 98,
-  "unique_makers": 136,
+  "unique_makers": 137,
   "unique_pairs": 20,
-  "last_bsx_msg_ts": 1796080554,
+  "last_bsx_msg_ts": 1796080563,
   "stats": {
-    "msgs_received": 922,
-    "msgs_decrypted": 897,
-    "offers_parsed": 402,
+    "msgs_received": 898,
+    "msgs_decrypted": 851,
+    "offers_parsed": 389,
     "decrypt_errors": 253,
     "not_for_us": 253,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer": 516,
-      "offer_revoke": 376,
-      "type_15": 5
+      "offer": 494,
+      "offer_revoke": 353,
+      "type_15": 4
     },
-    "revokes_seen": 376,
+    "revokes_seen": 353,
     "buckets_requested": 41,
     "haves_received": 41,
-    "wants_sent": 537,
+    "wants_sent": 523,
     "offers_merged_from_previous": 6,
     "nostr_relays_ok": 4,
     "nostr_relays_failed": 1,
     "nostr_events": 261,
-    "nostr_offers": 116,
+    "nostr_offers": 105,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
     "simplex_error": "FileNotFoundError: [Errno 2] No such file or directory: '.simplex-ci/bin/simplex-chat'",
     "reposts_collapsed": 0,
-    "revoked_offers_dropped": 221,
+    "revoked_offers_dropped": 207,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 221,
-    "revokes_orphan": 10103
+    "revokes_matched_offer": 207,
+    "revokes_orphan": 10117
   },
   "offers": [
     {
@@ -6734,6 +6734,7 @@
         "nostr"
       ],
       "seen_on": [
+        "smsg",
         "nostr"
       ],
       "bid_count": 0,
@@ -6773,7 +6774,45 @@
         "smsg"
       ],
       "seen_on": [
+        "smsg",
         "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b0e03b3946fa22500f0c9b12962c859a7c90bde387de128",
+      "timestamp": 1796080563,
+      "protocol_version": 8,
+      "coin_from": "BTC",
+      "coin_to": "LTC",
+      "coin_from_id": 2,
+      "coin_to_id": 3,
+      "amount_from": 31000000,
+      "amount_to": 44051197992,
+      "amount_from_str": "0.31000000",
+      "amount_to_str": "440.51197992",
+      "min_bid_amount": 500000,
+      "min_bid_amount_str": "0.00500000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 1593,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 1421.0063868387097,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PpMpnuJ1s5BSuwoYiYe3BQJtQe1jKH4BpV",
+      "message_nets": "smsg",
+      "networks": [
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
       ],
       "bid_count": 0,
       "highest_bid": null
