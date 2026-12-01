@@ -1,21 +1,21 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-01 18:17:57 UTC
+2026-12-01 18:19:00 UTC
 
 =============================================
 
 Now
 
-posted size       $548K
+posted size       $549K
 firm              $121
-visible tip       $548K
+visible tip       $549K
 active pairs      22
-active makers     144
+active makers     93
 live offers       106
-new offers · 24h   201
+new offers · 24h   101
 snapshot age      0s
-live by net       SMSG 103 · Nostr 27 · SimpleX 0
+live by net       SMSG 79 · Nostr 27 · SimpleX 0
 
 =============================================
 
@@ -23,18 +23,18 @@ Top pairs
 
  #  Pair                Liq    %  Bar                Spread   N  Δ24h  Trend   
 --  ----------------  -----  ---  ------------  -----------  --  ----  --------
- 1  BTC/XMR           $346K  63%  ############    — -200.0%  42     —  ···▂▄▄▇▇
- 2  BTC/LTC            $54K  10%  ##              wide 4.2%  10     —  ▃▄▄▄▄·▇▇
- 3  LTC/XMR            $51K   9%  ##              wide 4.4%   9     —  ▄▅▄▅▅·▇▇
- 4  ETH/XMR            $32K   6%  #                       —   4     —  ▂▂▂▂▂·▇▇
- 5  USDC_ARC/XMR       $31K   6%  #               wide 3.3%   5     —  ▇▆▇▇▅·▇▇
- 6  BTC/DOGE          $6.5K   1%                 wide 18.7%   5     —  ······▇▇
+ 1  BTC/XMR           $346K  63%  ############    — -200.0%  42     —  ▃▄▄▅▅▇▇·
+ 2  BTC/LTC            $54K  10%  ##              wide 4.2%  10     —  ▆▆▆▆▃▇▇·
+ 3  LTC/XMR            $52K   9%  ##              wide 5.1%   9     —  ▇▇▇▇▅▇▇·
+ 4  ETH/XMR            $33K   6%  #                       —   4     —  ▅▅▅▅▄▇▇·
+ 5  USDC_ARC/XMR       $31K   6%  #               wide 3.3%   5     —  ▇▇▇▆▄▇▇·
+ 6  BTC/DOGE          $6.5K   1%                 wide 18.7%   5     —  ·····▇▇▇
  7  LTC/WOW           $6.5K   1%                wide 114.9%   6     —  ········
- 8  BTC/ETH           $6.0K   1%                          —   1     —  ···▇▇▇··
- 9  USDT0_STABLE/XMR  $3.9K   1%                          —   1     —  ▇▇▇▄▄·▇▇
-10  BTC/DASH          $2.7K   0%                          —   1     —  ······▇▇
+ 8  BTC/ETH           $6.0K   1%                          —   1     —  ▆▆▇▇▇▆▆·
+ 9  USDT0_STABLE/XMR  $3.9K   1%                          —   1     —  ▇▇▄▄·▇▇·
+10  BTC/DASH          $2.7K   0%                          —   1     —  ·····▇▇▇
 
-$539K shown · $548K total · top 10 pairs
+$540K shown · $549K total · top 10 pairs
 
 =============================================
 
@@ -43,22 +43,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
-106|          ##
- 83|       #####
- 60|############
+106|         ###
+ 86|        ####
+ 66|############
 
 total offers
-206| ###########
-133| ###########
- 60|############
+204|    #### ## 
+155|########### 
+106|############
 
 active pairs
- 22|          ##
- 20|          ##
- 17|############
+ 22|         ###
+ 20|         ###
+ 18|############
    +------------
     01/1201/1201/1201/1201/1201/1201/1201/1201/1201/1201/12*01/12
-now 106 live · 206 total · 22 pairs
+now 106 live · 106 total · 22 pairs
 
 =============================================
 
@@ -66,8 +66,8 @@ Liquidity by coin
 
 Coin        Liq  Bar         
 --------  -----  ------------
-XMR       $378K  ############
-BTC       $121K  ####        
+XMR       $379K  ############
+BTC       $122K  ####        
 LTC        $33K  #           
 USDC_ARC   $11K              
 BCH       $4.5K              
@@ -95,9 +95,9 @@ Pair          New
 BTC/XMR       +41
 BTC/LTC       +10
 LTC/XMR        +9
+USDC_ARC/XMR   +5
 LTC/WOW        +5
 BTC/WOW        +5
-USDC_ARC/XMR   +5
 BTC/DOGE       +5
 ETH/XMR        +4
 
@@ -120,15 +120,21 @@ Po8K…xKPQ        1   $15K      1
 
 Since last snapshot
 
-since previous snapshot (20261201T181659Z.json)
-live offers  +1  (105 → 106)
-total offers +3  (203 → 206)
+since previous snapshot (20261201T181757Z.json)
+live offers  +2  (104 → 106)
+total offers -98  (204 → 106)
 pairs         unchanged
 
 pair offer churn (top)
-  BTC/XMR      +2  (73 → 75)
-  ETH/LTC      +1  (2 → 3)
+  BTC/XMR      -33  (75 → 42)
+  USDC_ARC/XMR -20  (25 → 5)
+  LTC/XMR      -19  (28 → 9)
+  BTC/LTC      -9  (19 → 10)
+  ETH/XMR      -7  (11 → 4)
+  BTC/ETH      -4  (5 → 1)
+  ETH/LTC      -2  (3 → 1)
+  USDT0_STABLE/XMR -2  (3 → 1)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-01 18:17:57 UTC
+market data last fetched at: 2026-12-01 18:19:00 UTC
 plain view: /plain/ · full view: /
