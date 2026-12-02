@@ -1,28 +1,28 @@
 {
-  "timestamp": 1796194802,
-  "updated_at": "2026-12-02 07:00:02 UTC",
+  "timestamp": 1796194889,
+  "updated_at": "2026-12-02 07:01:29 UTC",
   "num_offers": 192,
-  "active_offers": 101,
+  "active_offers": 98,
   "unique_makers": 131,
   "unique_pairs": 19,
-  "last_bsx_msg_ts": 1796194704,
+  "last_bsx_msg_ts": 1796194613,
   "stats": {
-    "msgs_received": 971,
-    "msgs_decrypted": 718,
-    "offers_parsed": 363,
-    "decrypt_errors": 348,
-    "not_for_us": 348,
+    "msgs_received": 962,
+    "msgs_decrypted": 711,
+    "offers_parsed": 358,
+    "decrypt_errors": 346,
+    "not_for_us": 346,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer_revoke": 302,
-      "offer": 408,
+      "offer_revoke": 300,
+      "offer": 403,
       "type_15": 8
     },
-    "revokes_seen": 302,
+    "revokes_seen": 300,
     "buckets_requested": 42,
     "haves_received": 42,
-    "wants_sent": 568,
-    "offers_merged_from_previous": 3,
+    "wants_sent": 560,
+    "offers_merged_from_previous": 7,
     "nostr_relays_ok": 5,
     "nostr_relays_failed": 0,
     "nostr_events": 95,
@@ -32,10 +32,10 @@
     "simplex_offers": 0,
     "simplex_error": "FileNotFoundError: [Errno 2] No such file or directory: '.simplex-ci/bin/simplex-chat'",
     "reposts_collapsed": 0,
-    "revoked_offers_dropped": 174,
+    "revoked_offers_dropped": 173,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 174,
-    "revokes_orphan": 15875
+    "revokes_matched_offer": 173,
+    "revokes_orphan": 15876
   },
   "offers": [
     {
@@ -6883,6 +6883,45 @@
       "highest_bid": null
     },
     {
+      "msg_id": "000000006b0fc1c52d217a97cedd3bc2710f0dfe0a1f5212daca9818",
+      "timestamp": 1796194757,
+      "protocol_version": 1,
+      "coin_from": "USDC_ARC",
+      "coin_to": "LTC",
+      "coin_from_id": 21,
+      "coin_to_id": 3,
+      "amount_from": 34000000000,
+      "amount_to": 808973900,
+      "amount_from_str": "340.00000000",
+      "amount_to_str": "8.08973900",
+      "min_bid_amount": 100000000,
+      "min_bid_amount_str": "1.00000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 0.02379335,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PtvnBaXsSpndSuYyu9SHVSoWaRUCBChycW",
+      "message_nets": "simplex,nostr,smsg",
+      "networks": [
+        "simplex",
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
       "msg_id": "000000006b0fc150afd13658b65c0816b7b6fe6ac6e6212a8f850433",
       "timestamp": 1796194640,
       "protocol_version": 1,
@@ -7026,45 +7065,6 @@
       ],
       "seen_on": [
         "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b0fc1c52d217a97cedd3bc2710f0dfe0a1f5212daca9818",
-      "timestamp": 1796194757,
-      "protocol_version": 1,
-      "coin_from": "USDC_ARC",
-      "coin_to": "LTC",
-      "coin_from_id": 21,
-      "coin_to_id": 3,
-      "amount_from": 34000000000,
-      "amount_to": 808973900,
-      "amount_from_str": "340.00000000",
-      "amount_to_str": "8.08973900",
-      "min_bid_amount": 100000000,
-      "min_bid_amount_str": "1.00000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 0.02379335,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PtvnBaXsSpndSuYyu9SHVSoWaRUCBChycW",
-      "message_nets": "simplex,nostr,smsg",
-      "networks": [
-        "simplex",
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
