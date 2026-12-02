@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-02 11:26:55 UTC",
-  "timestamp": 1796210815,
+  "updated_at": "2026-12-02 11:27:51 UTC",
+  "timestamp": 1796210871,
   "threat_level": 1,
   "threat_label": "WATCH",
   "alerts": [
@@ -10,23 +10,23 @@
     }
   ],
   "scores": {
-    "snapshot_age_s": 0,
+    "snapshot_age_s": 1,
     "foreign_smsg_ratio": 5.0,
     "revoke_ratio": 0.91,
     "msg_rate_per_s": 0.0,
-    "msg_rate_median_14": 34.58,
-    "active_offers_median_14": 65
+    "msg_rate_median_14": 34.44,
+    "active_offers_median_14": 66
   },
   "health": {
-    "last_run_ts": 1796210815,
-    "last_run_iso": "2026-12-02 11:26:55 UTC",
+    "last_run_ts": 1796210871,
+    "last_run_iso": "2026-12-02 11:27:51 UTC",
     "last_bsx_msg_ts": 1796207348,
     "duration_s": 31,
     "peers_scraped": 1,
     "msgs_received": 0,
     "msgs_decrypted": 132,
     "offers_parsed": 68,
-    "offers_merged_from_previous": 70,
+    "offers_merged_from_previous": 68,
     "revokes_seen": 62,
     "revokes_matched_offer": 48,
     "revokes_orphan": 16948,
@@ -34,8 +34,8 @@
     "buckets_requested": 0,
     "wants_sent": 0,
     "msg_rate_per_s": 0.0,
-    "nostr_relays_ok": 5,
-    "nostr_relays_failed": 0,
+    "nostr_relays_ok": 4,
+    "nostr_relays_failed": 1,
     "nostr_events": 137,
     "nostr_offers": 68,
     "simplex_ok": 0,
@@ -53,17 +53,17 @@
     "not_for_us": 5,
     "parse_errors": 0,
     "message_type_counts": {
-      "type_15": 2,
+      "offer": 68,
       "offer_revoke": 62,
-      "offer": 68
+      "type_15": 2
     },
     "revokes_seen": 62,
     "buckets_requested": 0,
     "haves_received": 0,
     "wants_sent": 0,
-    "offers_merged_from_previous": 70,
-    "nostr_relays_ok": 5,
-    "nostr_relays_failed": 0,
+    "offers_merged_from_previous": 68,
+    "nostr_relays_ok": 4,
+    "nostr_relays_failed": 1,
     "nostr_events": 137,
     "nostr_offers": 68,
     "simplex_ok": 0,
@@ -77,15 +77,14 @@
     "revokes_orphan": 16948
   },
   "market": {
-    "active_offers": 90,
-    "num_offers": 90,
+    "active_offers": 88,
+    "num_offers": 88,
     "unique_makers": 73,
     "unique_pairs": 19,
     "last_bsx_msg_ts": 1796207348
   },
   "trends": {
     "active_offers": [
-      65,
       65,
       64,
       64,
@@ -96,10 +95,10 @@
       81,
       84,
       90,
-      90
+      90,
+      88
     ],
     "msg_rate_per_s": [
-      34.781,
       36.161,
       34.531,
       34.625,
@@ -110,6 +109,7 @@
       34.344,
       0.0,
       35.548,
+      0.0,
       0.0
     ],
     "invalid_revokes": [
@@ -132,35 +132,21 @@
       "addr": "PgTfpGmwtXppGVrNUAdJicKAVErZBEK2xo",
       "addr_short": "PgTfpG\u2026K2xo",
       "offers": 10,
-      "pct": 11.1,
+      "pct": 11.4,
       "flagged": true
-    },
-    {
-      "addr": "PnL9Hn2M1gP95ZAbSAbxKjc6nhwiLEfeN7",
-      "addr_short": "PnL9Hn\u2026feN7",
-      "offers": 6,
-      "pct": 6.7,
-      "flagged": false
     },
     {
       "addr": "PZyMtBoN8uZW47pxLrXfQaQf9pNfLueRcS",
       "addr_short": "PZyMtB\u2026eRcS",
       "offers": 4,
-      "pct": 4.4,
+      "pct": 4.5,
       "flagged": false
     },
     {
-      "addr": "PreY6PWD2iYt3KCiEXUqvCZ6tFmvpnmbFh",
-      "addr_short": "PreY6P\u2026mbFh",
-      "offers": 1,
-      "pct": 1.1,
-      "flagged": false
-    },
-    {
-      "addr": "Ps6RYTNPDW7SaR3UJG41dsS5HdvYEy1fLR",
-      "addr_short": "Ps6RYT\u20261fLR",
-      "offers": 1,
-      "pct": 1.1,
+      "addr": "PnL9Hn2M1gP95ZAbSAbxKjc6nhwiLEfeN7",
+      "addr_short": "PnL9Hn\u2026feN7",
+      "offers": 4,
+      "pct": 4.5,
       "flagged": false
     },
     {
@@ -180,6 +166,20 @@
     {
       "addr": "PaVYZxN4kUU53mhgJik69KbgtP7vLSFKt5",
       "addr_short": "PaVYZx\u2026FKt5",
+      "offers": 1,
+      "pct": 1.1,
+      "flagged": false
+    },
+    {
+      "addr": "PsAWTsAo69uKRgd8LBZ5cyi9ucjAjZNy52",
+      "addr_short": "PsAWTs\u2026Ny52",
+      "offers": 1,
+      "pct": 1.1,
+      "flagged": false
+    },
+    {
+      "addr": "PfLS66BydZXx17VMqoXzDCSmjWEUkZ73FS",
+      "addr_short": "PfLS66\u202673FS",
       "offers": 1,
       "pct": 1.1,
       "flagged": false
