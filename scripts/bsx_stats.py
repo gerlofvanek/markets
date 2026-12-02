@@ -45,14 +45,14 @@ def render_pair_detail(book: dict, base: str, quote: str, prices: dict) -> str:
     from scripts.plain_stats import offer_usd  # noqa: E402
 
     liq = sum(offer_usd(o, prices) for o in pair_offers)
-    sp = pair_spread(offers, base, quote)
+    sp = pair_spread(offers, base, quote, prices)
     lines = [
         f"{base} / {quote}",
         "",
         f"liquidity   {fiat_compact(liq)}",
         f"live offers {len(pair_offers)}",
     ]
-    bids, asks = get_bids_asks(offers, base, quote)
+    bids, asks = get_bids_asks(offers, base, quote, prices)
     if bids:
         lines.append(f"best bid    {bids[0]:.8f} {quote}")
     if asks:

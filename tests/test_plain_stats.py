@@ -214,3 +214,26 @@ def test_generate_plain_artifacts(tmp_path, book):
     pairs_dir = os.path.join(out, "pairs")
     if os.path.isdir(pairs_dir):
         assert any(f.endswith(".txt") for f in os.listdir(pairs_dir))
+
+
+def test_book_drops_rates_far_from_the_market():
+    offers = [
+        {"coin_from": "XMR", "coin_to": "BTC", "amount_from_str": "1", "amount_to_str": "0.0066"},
+        {"coin_from": "BTC", "coin_to": "XMR", "amount_from_str": "0.0062", "amount_to_str": "1"},
+        {"coin_from": "BTC", "coin_to": "XMR", "amount_from_str": "0.001", "amount_to_str": "0.00000025"},
+        {"coin_from": "XMR", "coin_to": "BTC", "amount_from_str": "0.0000001", "amount_to_str": "0.0025"},
+    ]
+    prices = {"monero": 390.0, "bitcoin": 59000.0}
+    bids, asks = plain_stats.get_bids_asks(offers, "XMR", "BTC", prices)
+    assert bids == [pytest.approx(0.0062)]
+    assert asks == [pytest.approx(0.0066)]
+    # A 2x rate is a bad deal, and it still belongs in the book.
+    wide = offers + [
+        {"coin_from": "XMR", "coin_to": "BTC", "amount_from_str": "1", "amount_to_str": "0.013"},
+    ]
+    _, wide_asks = plain_stats.get_bids_asks(wide, "XMR", "BTC", prices)
+    assert 0.013 in wide_asks
+    # With no USD price, the larger in-band cluster still sets the mid.
+    bids2, asks2 = plain_stats.get_bids_asks(offers, "XMR", "BTC")
+    assert bids2 == [pytest.approx(0.0062)]
+    assert asks2 == [pytest.approx(0.0066)]

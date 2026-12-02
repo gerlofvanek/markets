@@ -293,6 +293,24 @@ function spreadWord(p) {
   return 'wide';
 }
 
+// A posted rate this far from the pair's USD cross is not a usable bid or ask.
+const BOOK_RATE_BAND = 10;
+function bookRefRate(base, quote, levels) {
+  const b = coinUsd(base), q = coinUsd(quote);
+  if (b > 0 && q > 0) return b / q;
+  const ps = levels.map(o => o.price).filter(p => p > 0 && isFinite(p)).sort((a, c) => a - c);
+  if (!ps.length) return null;
+  let j = 0, bestI = 0, bestN = 0;
+  for (let i = 0; i < ps.length; i++) {
+    if (j < i) j = i;
+    while (j < ps.length && ps[j] <= ps[i] * BOOK_RATE_BAND) j++;
+    if (j - i > bestN) { bestI = i; bestN = j - i; }
+  }
+  return ps[bestI + ((bestN - 1) >> 1)];
+}
+function rateInBand(price, ref) {
+  return !!ref && price > 0 && price >= ref / BOOK_RATE_BAND && price <= ref * BOOK_RATE_BAND;
+}
 function getBidsAsks(base, quote) {
   const bids = [], asks = [];
   liveOffers().forEach(o => {
@@ -304,6 +322,17 @@ function getBidsAsks(base, quote) {
       bids.push({ price: fa / ta, amount: ta, total: fa, offer: o });
     }
   });
+  const ref = bookRefRate(base, quote, bids.concat(asks));
+  const external = coinUsd(base) > 0 && coinUsd(quote) > 0;
+  if (ref) {
+    const keptB = bids.filter(o => rateInBand(o.price, ref));
+    const keptA = asks.filter(o => rateInBand(o.price, ref));
+    if (external || keptB.length || keptA.length) {
+      bids.length = 0; asks.length = 0;
+      keptB.forEach(o => bids.push(o));
+      keptA.forEach(o => asks.push(o));
+    }
+  }
   bids.sort((a, b) => b.price - a.price);
   asks.sort((a, b) => a.price - b.price);
   return { bids, asks };

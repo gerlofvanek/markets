@@ -205,7 +205,44 @@ def spread_word(p: float | None) -> str:
     return "wide"
 
 
-def get_bids_asks(offers: list[dict], base: str, quote: str) -> tuple[list, list]:
+# A posted rate this far from the pair's USD cross is not a usable bid or ask.
+# Dust legacy offers at 4,000 BTC per XMR were becoming the best bid.
+BOOK_RATE_BAND = 10
+
+
+def book_ref_rate(
+    base: str, quote: str, prices: dict[str, float] | None, levels: list[float],
+) -> float | None:
+    if prices:
+        b = coin_usd(base, prices)
+        q = coin_usd(quote, prices)
+        if b > 0 and q > 0:
+            return b / q
+    ps = sorted(p for p in levels if isinstance(p, (int, float)) and p > 0)
+    if not ps:
+        return None
+    # Largest run of rates within one band. Outliers do not set the center.
+    j = 0
+    best_i, best_n = 0, 0
+    for i, lo in enumerate(ps):
+        if j < i:
+            j = i
+        while j < len(ps) and ps[j] <= lo * BOOK_RATE_BAND:
+            j += 1
+        if j - i > best_n:
+            best_i, best_n = i, j - i
+    return ps[best_i + (best_n - 1) // 2]
+
+
+def price_in_band(price: float, ref: float | None) -> bool:
+    if not ref or price <= 0:
+        return False
+    return (ref / BOOK_RATE_BAND) <= price <= (ref * BOOK_RATE_BAND)
+
+
+def get_bids_asks(
+    offers: list[dict], base: str, quote: str, prices: dict[str, float] | None = None,
+) -> tuple[list, list]:
     bids, asks = [], []
     for o in offers:
         try:
@@ -219,13 +256,24 @@ def get_bids_asks(offers: list[dict], base: str, quote: str) -> tuple[list, list
             asks.append(ta / fa)
         elif o.get("coin_from") == quote and o.get("coin_to") == base:
             bids.append(fa / ta)
+    ref = book_ref_rate(base, quote, prices, bids + asks)
+    external = bool(
+        prices and coin_usd(base, prices) > 0 and coin_usd(quote, prices) > 0
+    )
+    if ref:
+        kept_b = [p for p in bids if price_in_band(p, ref)]
+        kept_a = [p for p in asks if price_in_band(p, ref)]
+        if external or kept_b or kept_a:
+            bids, asks = kept_b, kept_a
     bids.sort(reverse=True)
     asks.sort()
     return bids, asks
 
 
-def pair_spread(offers: list[dict], base: str, quote: str) -> float | None:
-    bids, asks = get_bids_asks(offers, base, quote)
+def pair_spread(
+    offers: list[dict], base: str, quote: str, prices: dict[str, float] | None = None,
+) -> float | None:
+    bids, asks = get_bids_asks(offers, base, quote, prices)
     if not bids or not asks:
         return None
     bid, ask = bids[0], asks[0]
@@ -380,7 +428,7 @@ def render_top_pairs_section(
 
     rows = []
     for i, t in enumerate(pairs, 1):
-        sp = pair_spread(offers, t["base"], t["quote"])
+        sp = pair_spread(offers, t["base"], t["quote"], prices)
         sp_str = f"{spread_word(sp)} {sp:.1f}%" if sp is not None else "—"
         pct = f"{round(t['liq'] / total_liq * 100)}%" if total_liq else "—"
         delta = t["offers"] - pair_count_at(past, t["base"], t["quote"]) if past else None
@@ -637,7 +685,7 @@ def render_pair_txt(
     if not pair_offers:
         return f"{base}/{quote}\n\n(no live offers)\n"
     firm, tip = posted_split(pair_offers, prices)
-    sp = pair_spread(offers, base, quote)
+    sp = pair_spread(offers, base, quote, prices)
     lines = [
         f"{base} / {quote}",
         f"updated {book.get('updated_at', '—')}",
