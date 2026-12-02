@@ -87,9 +87,20 @@ def is_expired(o: dict, now: int | None = None) -> bool:
     return (o.get("timestamp", 0) + o.get("time_valid", 0)) <= now
 
 
+def buyer_first_2msg_allowed(o: dict) -> bool:
+    """Swap type 4 is a legacy secret-hash path, still used only on PIVX/DASH."""
+    if o.get("swap_type") != 4:
+        return True
+    coins = tuple(sorted((o.get("coin_from") or "", o.get("coin_to") or "")))
+    return coins == ("DASH", "PIVX")
+
+
 def live_offers(book: dict, now: int | None = None) -> list[dict]:
     now = now or int(time.time())
-    return [o for o in book.get("offers", []) if not is_expired(o, now)]
+    return [
+        o for o in book.get("offers", [])
+        if not is_expired(o, now) and buyer_first_2msg_allowed(o)
+    ]
 
 
 def _http_json(url: str, headers: dict[str, str] | None = None) -> Any:

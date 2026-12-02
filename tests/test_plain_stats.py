@@ -237,3 +237,18 @@ def test_book_drops_rates_far_from_the_market():
     bids2, asks2 = plain_stats.get_bids_asks(offers, "XMR", "BTC")
     assert bids2 == [pytest.approx(0.0062)]
     assert asks2 == [pytest.approx(0.0066)]
+
+
+def test_buyer_first_2msg_kept_only_for_pivx_dash():
+    assert plain_stats.buyer_first_2msg_allowed(
+        {"swap_type": 4, "coin_from": "PIVX", "coin_to": "DASH"}
+    )
+    assert plain_stats.buyer_first_2msg_allowed(
+        {"swap_type": 4, "coin_from": "DASH", "coin_to": "PIVX"}
+    )
+    assert not plain_stats.buyer_first_2msg_allowed(
+        {"swap_type": 4, "coin_from": "BTC", "coin_to": "XMR"}
+    )
+    assert plain_stats.buyer_first_2msg_allowed(
+        {"swap_type": 5, "coin_from": "BTC", "coin_to": "XMR"}
+    )

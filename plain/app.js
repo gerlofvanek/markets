@@ -191,7 +191,12 @@ function pairKey(a, b) { return a < b ? a + '/' + b : b + '/' + a; }
 function isExpired(o) {
   return (o.timestamp + (o.time_valid || 0)) <= Math.floor(Date.now() / 1000);
 }
-function liveOffers() { return allOffers.filter(o => !isExpired(o)); }
+function buyerFirst2MsgAllowed(o) {
+  if (o.swap_type !== 4) return true;
+  const coins = [o.coin_from, o.coin_to].slice().sort().join('/');
+  return coins === 'DASH/PIVX';
+}
+function liveOffers() { return allOffers.filter(o => !isExpired(o) && buyerFirst2MsgAllowed(o)); }
 function offerNets(o) {
   const advertised = (o.networks && o.networks.length) ? o.networks : [];
   const seen = (o.seen_on && o.seen_on.length) ? o.seen_on : [];

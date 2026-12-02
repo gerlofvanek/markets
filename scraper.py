@@ -131,6 +131,18 @@ KNOWN_MESSAGE_NETS = ("smsg", "nostr", "simplex")
 _TICKER_RE = re.compile(r"^(?:[A-Z][A-Z0-9_]{0,15}|\?[0-9]{1,18})$")
 
 
+# Buyer First 2-msg (swap type 4) is a legacy secret-hash path. Current
+# BasicSwap only still allows it on the PIVX/DASH pair.
+BUYER_FIRST_2MSG = 4
+
+
+def buyer_first_2msg_allowed(offer: dict) -> bool:
+    if offer.get("swap_type") != BUYER_FIRST_2MSG:
+        return True
+    coins = tuple(sorted((offer.get("coin_from") or "", offer.get("coin_to") or "")))
+    return coins == ("DASH", "PIVX")
+
+
 def valid_ticker(value) -> bool:
     if not isinstance(value, str) or not _TICKER_RE.fullmatch(value):
         return False
@@ -1071,6 +1083,8 @@ class BSXOfferListener(P2PInterface):
                 continue
             if not valid_ticker(o.get("coin_from")) or not valid_ticker(o.get("coin_to")):
                 continue
+            if not buyer_first_2msg_allowed(o):
+                continue
             o2 = dict(o)
             apply_proof_policy(o2)
             o2["message_nets"] = o2.get("message_nets") or ""
@@ -1314,6 +1328,8 @@ def merge_previous_offers(listener, path: str) -> int:
             continue
         if not valid_ticker(o.get("coin_from")) or not valid_ticker(o.get("coin_to")):
             log.warning(f"merge-from skipped {mid[:16]}: coin ticker is not publishable")
+            continue
+        if not buyer_first_2msg_allowed(o):
             continue
         o = dict(o)
         apply_proof_policy(o)

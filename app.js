@@ -167,7 +167,13 @@ function coinUsd(t){ return latestPrices[COIN_GECKO_IDS[t]] || 0; }
 function offerUsdSize(o){ const p = coinUsd(o.coin_from); return p ? parseFloat(o.amount_from_str||0)*p : 0; }
 function pairKey(a,b){ return a<b ? a+'/'+b : b+'/'+a; }
 function isExpired(o){ return (o.timestamp + (o.time_valid||0)) <= Math.floor(Date.now()/1000); }
-function liveOffers(){ return allOffers.filter(o => !isExpired(o)); }
+// Buyer First 2-msg is disabled on the network except for PIVX/DASH.
+function buyerFirst2MsgAllowed(o){
+  if(o.swap_type !== 4) return true;
+  const coins = [o.coin_from, o.coin_to].slice().sort().join('/');
+  return coins === 'DASH/PIVX';
+}
+function liveOffers(){ return allOffers.filter(o => !isExpired(o) && buyerFirst2MsgAllowed(o)); }
 function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function matchesIdentity(o, q){
   if(!q) return true;
