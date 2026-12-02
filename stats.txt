@@ -1,7 +1,7 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-02 20:18:00 UTC
+2026-12-02 20:18:58 UTC
 
 =============================================
 
@@ -9,13 +9,13 @@ Now
 
 posted size       $537K
 firm              $119
-visible tip       $537K
-active pairs      26
-active makers     111
-live offers       97
-new offers · 24h   167
-snapshot age      0s
-live by net       SMSG 94 · Nostr 18 · SimpleX 0
+visible tip       $536K
+active pairs      25
+active makers     68
+live offers       96
+new offers · 24h   89
+snapshot age      1s
+live by net       SMSG 78 · Nostr 18 · SimpleX 0
 
 =============================================
 
@@ -23,16 +23,16 @@ Top pairs
 
  #  Pair                Liq    %  Bar                Spread   N  Δ24h  Trend   
 --  ----------------  -----  ---  ------------  -----------  --  ----  --------
- 1  BTC/XMR           $359K  67%  ############    — -200.0%  36     —  ·▅▅▆▆▆▇▇
- 2  BTC/LTC            $51K  10%  ##              wide 6.3%   7     —  ·▅▅▇▇▅▇▇
- 3  LTC/XMR            $50K   9%  ##              wide 6.4%  10     —  ·▇▇▆▇▇▇▇
- 4  USDC_ARC/XMR       $31K   6%  #               wide 3.8%   5     —  ·▆▆▇▇▅▇▇
- 5  ETH/XMR            $17K   3%  #                       —   3     —  ·▇▇▆▇▇▇▇
- 6  BTC/ETH            $12K   2%                          —   2     —  ·▅▆▆▅▄▆▇
+ 1  BTC/XMR           $359K  67%  ############    — -200.0%  36     —  ▃▄▄▅▅▇▇·
+ 2  BTC/LTC            $51K  10%  ##              wide 7.1%   6     —  ▄▄▆▆▄▇▇·
+ 3  LTC/XMR            $50K   9%  ##              wide 6.4%  10     —  ▇▇▆▇▇▇▇·
+ 4  USDC_ARC/XMR       $31K   6%  #               wide 3.8%   5     —  ▆▆▇▇▅▇▇·
+ 5  ETH/XMR            $17K   3%  #                       —   3     —  ▇▇▆▇▇▇▇·
+ 6  BTC/ETH            $12K   2%                          —   2     —  ▄▆▆▄▂▆▇·
  7  LTC/WOW           $6.3K   1%                wide 157.9%   5     —  ········
- 8  USDT0_STABLE/XMR  $3.9K   1%                          —   1     —  ·▇▄▇▇▇▇▇
- 9  ETH/LTC           $2.1K   0%                          —   1     —  ·▇▇▅▇▅▇▇
-10  LTC/USDC_ARC      $1.6K   0%                          —   1     —  ·▆▇▇▇▇▇▇
+ 8  USDT0_STABLE/XMR  $3.9K   1%                          —   1     —  ▇▄▇▇▇▇▇·
+ 9  ETH/LTC           $2.1K   0%                          —   1     —  ▇▇▄▇▄▇▇·
+10  LTC/USDC_ARC      $1.6K   0%                          —   1     —  ▆▇▇▇▇▇▇·
 
 $534K shown · $537K total · top 10 pairs
 
@@ -43,22 +43,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
- 97|          ##
- 64|     #######
- 32|############
+ 97|         ###
+ 70|      ######
+ 44|############
 
 total offers
-174|     #######
-112|#### #######
+174|    ####### 
+112|### ########
  51|############
 
 active pairs
- 26|          ##
- 19|  #    #####
+ 26|         ###
+ 19| #    ######
  12|############
    +------------
     02/1202/1202/1202/1202/1202/1202/1202/1202/1202/1202/12*02/12
-now 97 live · 174 total · 26 pairs
+now 96 live · 96 total · 25 pairs
 
 =============================================
 
@@ -80,11 +80,11 @@ WOW          $0
 
 Offer freshness
 
-<1h  83
+<1h  82
 1–6h  5
 6–24h  2
 >24h  7
-<6h left  91
+<6h left  90
 
 =============================================
 
@@ -94,7 +94,7 @@ Pair          New
 ------------  ---
 BTC/XMR       +36
 LTC/XMR       +10
-BTC/LTC        +7
+BTC/LTC        +6
 USDC_ARC/XMR   +5
 ETH/XMR        +3
 PART/PIVX      +3
@@ -120,17 +120,21 @@ Pczj…aSF9        1   $11K      1
 
 Since last snapshot
 
-since previous snapshot (20261202T201618Z.json)
-live offers  +0  (97 → 97)
-total offers +0  (174 → 174)
-pairs         unchanged
+since previous snapshot (20261202T201800Z.json)
+live offers  -1  (97 → 96)
+total offers -78  (174 → 96)
+pairs lost    BCH/BTC
 
 pair offer churn (top)
-  BTC/DOGE     +1  (1 → 2)
-  BCH/XMR      -1  (4 → 3)
-  BTC/ETH      +1  (5 → 6)
-  USDC_ARC/XMR -1  (25 → 24)
+  BTC/XMR      -22  (58 → 36)
+  USDC_ARC/XMR -19  (24 → 5)
+  LTC/XMR      -11  (21 → 10)
+  BTC/LTC      -7  (13 → 6)
+  LTC/USDC_ARC -4  (5 → 1)
+  ETH/XMR      -4  (7 → 3)
+  BTC/ETH      -4  (6 → 2)
+  ETH/LTC      -2  (3 → 1)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-02 20:18:00 UTC
+market data last fetched at: 2026-12-02 20:18:58 UTC
 plain view: /plain/ · full view: /
