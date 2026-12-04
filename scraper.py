@@ -1504,7 +1504,7 @@ def main():
         parts = args.peer.split(":")
         candidates = [(parts[0], int(parts[1]) if len(parts) > 1 else PARTICL_MAINNET_PORT)]
     elif args.auto:
-        candidates = resolve_peers()
+        candidates = candidate_peers()
         if not candidates:
             log.error("No peers found"); return 1
         log.info(f"Resolved {len(candidates)} candidate peer(s)")

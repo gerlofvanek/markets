@@ -259,6 +259,11 @@ def _init_profile(bin_path, data_prefix, port, server):
 
 
 def start_simplex_client(bin_path, data_dir, port, server):
+    # The client is started with cwd=data_dir. A relative binary or -d path
+    # would then be resolved inside the data dir and raise FileNotFoundError
+    # for '.simplex-ci/bin/simplex-chat'.
+    bin_path = os.path.abspath(bin_path)
+    data_dir = os.path.abspath(data_dir)
     os.makedirs(data_dir, exist_ok=True)
     data_prefix = os.path.join(data_dir, "simplex_client_data")
     db_path = data_prefix + "_chat.db"

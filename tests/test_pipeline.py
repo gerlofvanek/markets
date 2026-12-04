@@ -385,6 +385,40 @@ def test_merge_previous_offers_missing_file():
 # message_nets / Nostr ingest
 # -----------------------------------------------------------------------------
 
+def test_simplex_start_resolves_relative_binary(tmp_path, monkeypatch):
+    import os
+    import simplex_scrape
+    seen = {}
+
+    def fake_popen(args, **kwargs):
+        seen["args"] = args
+        seen["cwd"] = kwargs.get("cwd")
+
+        class Proc:
+            pid = 1
+
+            def poll(self):
+                return None
+
+        return Proc()
+
+    monkeypatch.setattr(simplex_scrape.subprocess, "Popen", fake_popen)
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "simplex_client_data_chat.db").write_bytes(b"x")
+    old = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        simplex_scrape.start_simplex_client(
+            "bin/simplex-chat", "data", 15225, "simplex.example")
+    finally:
+        os.chdir(old)
+    assert os.path.isabs(seen["args"][0])
+    assert seen["args"][0].endswith(os.path.join("bin", "simplex-chat"))
+    assert os.path.isabs(seen["args"][2])
+    assert os.path.isabs(seen["cwd"])
+
+
 def test_ensure_simplex_filename_and_sums():
     from scripts.ensure_simplex import parse_sums, release_filename
     name = release_filename()
