@@ -601,6 +601,17 @@ def test_resolve_peers_dedupes_stream_addrs(monkeypatch):
     assert all(c[0] == "seed.example" for c in calls)
 
 
+def test_candidate_peers_keeps_bootstrap_when_seed_is_dead(monkeypatch):
+    monkeypatch.setattr(
+        scraper, "resolve_peers",
+        lambda timeout=scraper.DNS_RESOLVE_TIMEOUT: [("68.183.78.59", scraper.PARTICL_MAINNET_PORT)],
+    )
+    peers = scraper.candidate_peers()
+    assert ("68.183.78.59", scraper.PARTICL_MAINNET_PORT) in peers
+    assert ("156.38.157.186", scraper.PARTICL_MAINNET_PORT) in peers
+    assert len(peers) == 1 + len(scraper.BOOTSTRAP_PEERS)
+
+
 def test_getaddrinfo_timeout(monkeypatch):
     def hang(*_a, **_k):
         time.sleep(2)

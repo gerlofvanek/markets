@@ -59,13 +59,28 @@ log = logging.getLogger("BSXScraper")
 # BSX shared network key (all nodes use this to encrypt/decrypt offers)
 NETWORK_KEY_WIF = "7sW2UEcHXvuqEjkpE5mD584zRaQYs6WXYohue4jLFZPTvMSxwvgs"
 PARTICL_MAINNET_PORT = 51738
-# Only seeds that currently answer. Official leftovers (mainnet.particl.io,
-# dnsseed-mainnet.particl.io, dnsseed-mainnet.particl.community) and x20/x21
-# service-bit prefixes NXDOMAIN or SERVFAIL for ~10s each. explorer.particl.zip
-# shows the network is live (~100 peers) but Insight /peer is just 127.0.0.1.
+# mainnet-seed.particl.io is a static Cloudflare record. It answers with the
+# seeder hosts, and those hosts refuse port 51738. The other published names
+# (dnsseed.tecnovert.net, dnsseed-mainnet.particl.io, mainnet.particl.io,
+# dnsseed-mainnet.particl.community) do not resolve. BOOTSTRAP_PEERS are
+# nodes that were accepting 51738 on 4 Dec 2026; candidate_peers shuffles
+# them in with whatever the seed still returns.
 DNS_SEEDS = [
     "mainnet-seed.particl.io",
-    "dnsseed.tecnovert.net",
+]
+BOOTSTRAP_PEERS = [
+    "156.38.157.186",
+    "104.248.38.233",
+    "88.99.144.120",
+    "136.243.106.253",
+    "95.216.25.123",
+    "65.21.142.40",
+    "77.42.114.45",
+    "167.114.119.46",
+    "207.244.247.40",
+    "66.175.223.9",
+    "89.116.70.200",
+    "217.154.93.20",
 ]
 DNS_RESOLVE_TIMEOUT = 2.0
 SMSG_HDR_LEN = 108
@@ -595,6 +610,19 @@ def resolve_peers(timeout=DNS_RESOLVE_TIMEOUT) -> list:
     deadline = time.monotonic() + timeout + 0.5
     for t in threads:
         t.join(max(0.05, deadline - time.monotonic()))
+    random.shuffle(peers)
+    return peers
+
+
+def candidate_peers(timeout=DNS_RESOLVE_TIMEOUT) -> list:
+    """DNS results plus bootstrap nodes. Shuffled so a dead seed is not first."""
+    peers = resolve_peers(timeout=timeout)
+    seen = set(peers)
+    for ip in BOOTSTRAP_PEERS:
+        key = (ip, PARTICL_MAINNET_PORT)
+        if key not in seen:
+            seen.add(key)
+            peers.append(key)
     random.shuffle(peers)
     return peers
 
