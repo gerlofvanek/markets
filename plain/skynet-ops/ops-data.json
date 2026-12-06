@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-06 17:38:57 UTC",
-  "timestamp": 1796578737,
+  "updated_at": "2026-12-06 17:41:07 UTC",
+  "timestamp": 1796578867,
   "threat_level": 1,
   "threat_label": "WATCH",
   "alerts": [
@@ -11,29 +11,29 @@
   ],
   "scores": {
     "snapshot_age_s": 1,
-    "foreign_smsg_ratio": 0.125,
-    "revoke_ratio": 0.9,
-    "msg_rate_per_s": 51.031,
+    "foreign_smsg_ratio": 11.0,
+    "revoke_ratio": 0.91,
+    "msg_rate_per_s": 0.0,
     "msg_rate_median_14": 53.94,
-    "active_offers_median_14": 195
+    "active_offers_median_14": 199
   },
   "health": {
-    "last_run_ts": 1796578737,
-    "last_run_iso": "2026-12-06 17:38:57 UTC",
-    "last_bsx_msg_ts": 1796578709,
+    "last_run_ts": 1796578867,
+    "last_run_iso": "2026-12-06 17:41:07 UTC",
+    "last_bsx_msg_ts": 1796470968,
     "duration_s": 32,
     "peers_scraped": 1,
-    "msgs_received": 1633,
-    "msgs_decrypted": 1619,
-    "offers_parsed": 805,
-    "offers_merged_from_previous": 28,
-    "revokes_seen": 727,
-    "revokes_matched_offer": 553,
-    "revokes_orphan": 31621,
-    "revoked_offers_dropped": 553,
-    "buckets_requested": 46,
-    "wants_sent": 1127,
-    "msg_rate_per_s": 51.031,
+    "msgs_received": 0,
+    "msgs_decrypted": 179,
+    "offers_parsed": 91,
+    "offers_merged_from_previous": 180,
+    "revokes_seen": 83,
+    "revokes_matched_offer": 65,
+    "revokes_orphan": 32109,
+    "revoked_offers_dropped": 65,
+    "buckets_requested": 0,
+    "wants_sent": 0,
+    "msg_rate_per_s": 0.0,
     "nostr_relays_ok": 4,
     "nostr_relays_failed": 1,
     "nostr_events": 190,
@@ -49,22 +49,22 @@
     "unknown_coin_offers": 61
   },
   "stats": {
-    "msgs_received": 1633,
-    "msgs_decrypted": 1619,
-    "offers_parsed": 805,
-    "decrypt_errors": 204,
-    "not_for_us": 204,
+    "msgs_received": 0,
+    "msgs_decrypted": 179,
+    "offers_parsed": 91,
+    "decrypt_errors": 11,
+    "not_for_us": 11,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer_revoke": 727,
-      "offer": 879,
-      "type_15": 13
+      "offer": 91,
+      "offer_revoke": 83,
+      "type_15": 5
     },
-    "revokes_seen": 727,
-    "buckets_requested": 46,
-    "haves_received": 46,
-    "wants_sent": 1127,
-    "offers_merged_from_previous": 28,
+    "revokes_seen": 83,
+    "buckets_requested": 0,
+    "haves_received": 0,
+    "wants_sent": 0,
+    "offers_merged_from_previous": 180,
     "nostr_relays_ok": 4,
     "nostr_relays_failed": 1,
     "nostr_events": 190,
@@ -73,22 +73,21 @@
     "simplex_messages": 0,
     "simplex_offers": 0,
     "simplex_error": "simplex-chat exited 1",
-    "reposts_collapsed": 1,
-    "revoked_offers_dropped": 553,
+    "reposts_collapsed": 0,
+    "revoked_offers_dropped": 65,
     "revokes_invalid_sig": 0,
-    "revokes_matched_offer": 553,
-    "revokes_orphan": 31621
+    "revokes_matched_offer": 65,
+    "revokes_orphan": 32109
   },
   "market": {
-    "active_offers": 208,
-    "num_offers": 279,
-    "unique_makers": 220,
-    "unique_pairs": 30,
-    "last_bsx_msg_ts": 1796578709
+    "active_offers": 206,
+    "num_offers": 206,
+    "unique_makers": 179,
+    "unique_pairs": 29,
+    "last_bsx_msg_ts": 1796470968
   },
   "trends": {
     "active_offers": [
-      166,
       164,
       188,
       189,
@@ -99,10 +98,10 @@
       212,
       207,
       204,
-      208
+      208,
+      206
     ],
     "msg_rate_per_s": [
-      52.125,
       0.0,
       54.0,
       54.156,
@@ -113,7 +112,8 @@
       53.875,
       53.656,
       54.258,
-      51.031
+      51.031,
+      0.0
     ],
     "invalid_revokes": [
       0,
@@ -135,7 +135,7 @@
       "addr": "Pt5MhaNCerh12us6dbZYoa6Gi6iRTJMfSU",
       "addr_short": "Pt5Mha\u2026MfSU",
       "offers": 22,
-      "pct": 10.6,
+      "pct": 10.7,
       "flagged": true
     },
     {
@@ -146,47 +146,47 @@
       "flagged": false
     },
     {
-      "addr": "Pj8Ya9nm7ayU2STwN9b87YqJBZxGzdZtQZ",
-      "addr_short": "Pj8Ya9\u2026ZtQZ",
+      "addr": "PjUrMDuNhTFtApFi9fNtSoXRH9MJAbGscq",
+      "addr_short": "PjUrMD\u2026Gscq",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     },
     {
-      "addr": "Pogv61mtAdELn84NHcZGtGzucewEXWTNjn",
-      "addr_short": "Pogv61\u2026TNjn",
+      "addr": "PtXNs4Lnny1ozHgieTkNDXWqXGSthQjd8h",
+      "addr_short": "PtXNs4\u2026jd8h",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     },
     {
-      "addr": "PgxGvEbrR5rbtVrvb661qj1mDQLx9Ftojo",
-      "addr_short": "PgxGvE\u2026tojo",
+      "addr": "Pui5XKYwRZqpeHQGgeYutxktdMMBaQCbqi",
+      "addr_short": "Pui5XK\u2026Cbqi",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     },
     {
-      "addr": "PhYYpbi2ayGE1WxJmXaSGz7X85UExtZTU7",
-      "addr_short": "PhYYpb\u2026ZTU7",
+      "addr": "Piu2JJgRifTd9DjpsLoK5hz7Xb866Zrxnt",
+      "addr_short": "Piu2JJ\u2026rxnt",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     },
     {
-      "addr": "PiihygFwEKCHxjYRtQn2AKNunmoM4UW6ut",
-      "addr_short": "Piihyg\u2026W6ut",
+      "addr": "PZPDy1ZXj7pUMm5Bu1V8iyTSTWSZCeyCv8",
+      "addr_short": "PZPDy1\u2026yCv8",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     },
     {
-      "addr": "Pnfv7SEyBVmDY657Ftnh4cePmdmxGAuhB3",
-      "addr_short": "Pnfv7S\u2026uhB3",
+      "addr": "PZdDK1XVh19MQN3H6W4Fnv9otn5qk57sjY",
+      "addr_short": "PZdDK1\u20267sjY",
       "offers": 1,
       "pct": 0.5,
       "flagged": false
     }
   ],
-  "bsx_messages": 1606
+  "bsx_messages": 174
 }
