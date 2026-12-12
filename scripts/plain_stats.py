@@ -32,6 +32,12 @@ COIN_GECKO_IDS = {
 }
 
 RULE_MIN = 45
+# Offers priced more than this fraction away from the market rate are left out
+# of best bid/ask and spread. Test and dust offers sit there.
+OFF_MARKET_BAND = 0.5
+# Manifest entries from this schema on count live offers only (see scraper.py).
+SNAP_SCHEMA = 2
+SNAP_TOLERANCE_S = 45 * 60
 TOP_N = 10
 BAR_W = 12
 SPARK_W = 8
@@ -166,13 +172,29 @@ def coin_usd(ticker: str, prices: dict[str, float]) -> float:
 
 
 def offer_usd(o: dict, prices: dict[str, float]) -> float:
-    p = coin_usd(o.get("coin_from", ""), prices)
-    if not p:
-        return 0.0
-    try:
-        return float(o.get("amount_from_str") or 0) * p
-    except (TypeError, ValueError):
-        return 0.0
+    """USD value of what an offer puts up. When the coin on offer has no
+    market price, the coin it asks for stands in; with neither priced it is 0."""
+    for coin_key, amount_key in (("coin_from", "amount_from_str"), ("coin_to", "amount_to_str")):
+        p = coin_usd(o.get(coin_key, ""), prices)
+        if p:
+            try:
+                return float(o.get(amount_key) or 0) * p
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
+
+
+def is_priced(o: dict, prices: dict[str, float]) -> bool:
+    return bool(coin_usd(o.get("coin_from", ""), prices) or coin_usd(o.get("coin_to", ""), prices))
+
+
+def market_rate(base: str, quote: str, prices: dict[str, float]) -> float | None:
+    b, q = coin_usd(base, prices), coin_usd(quote, prices)
+    return b / q if b and q else None
+
+
+def is_off_market(price: float, ref: float | None) -> bool:
+    return bool(ref and price) and abs(price / ref - 1) > OFF_MARKET_BAND
 
 
 def fiat_compact(n: float | None) -> str:
@@ -196,8 +218,11 @@ def int_fmt(n: int | float) -> str:
 
 
 def spread_word(p: float | None) -> str:
-    if p is None or p < 0:
+    if p is None:
         return "—"
+    if p < 0:
+        # Best bid above best ask: those two offers could fill each other.
+        return "crossed"
     if p < 1:
         return "tight"
     if p <= 3:
@@ -205,8 +230,11 @@ def spread_word(p: float | None) -> str:
     return "wide"
 
 
-def get_bids_asks(offers: list[dict], base: str, quote: str) -> tuple[list, list]:
+def get_bids_asks(offers: list[dict], base: str, quote: str,
+                  prices: dict[str, float] | None = None) -> tuple[list, list]:
+    """Prices as QUOTE per BASE. With prices, off-market offers are skipped."""
     bids, asks = [], []
+    ref = market_rate(base, quote, prices) if prices else None
     for o in offers:
         try:
             fa = float(o.get("amount_from_str") or 0)
@@ -216,16 +244,19 @@ def get_bids_asks(offers: list[dict], base: str, quote: str) -> tuple[list, list
         if not fa or not ta:
             continue
         if o.get("coin_from") == base and o.get("coin_to") == quote:
-            asks.append(ta / fa)
+            if not is_off_market(ta / fa, ref):
+                asks.append(ta / fa)
         elif o.get("coin_from") == quote and o.get("coin_to") == base:
-            bids.append(fa / ta)
+            if not is_off_market(fa / ta, ref):
+                bids.append(fa / ta)
     bids.sort(reverse=True)
     asks.sort()
     return bids, asks
 
 
-def pair_spread(offers: list[dict], base: str, quote: str) -> float | None:
-    bids, asks = get_bids_asks(offers, base, quote)
+def pair_spread(offers: list[dict], base: str, quote: str,
+                prices: dict[str, float] | None = None) -> float | None:
+    bids, asks = get_bids_asks(offers, base, quote, prices)
     if not bids or not asks:
         return None
     bid, ask = bids[0], asks[0]
@@ -249,30 +280,68 @@ def top_pairs(offers: list[dict], prices: dict[str, float], limit: int = TOP_N) 
     return sorted(totals.values(), key=lambda t: t["liq"], reverse=True)[:limit]
 
 
+def live_snapshots(manifest: list[dict]) -> list[dict]:
+    """Manifest entries that count live offers only."""
+    return [s for s in manifest if int(s.get("schema", 0) or 0) >= SNAP_SCHEMA]
+
+
+def snap_pair_counts(s: dict) -> dict:
+    """live_pair_counts, or pair_counts (all offers) for entries before schema 2."""
+    return s.get("live_pair_counts") or s.get("pair_counts") or {}
+
+
 def pair_count_at(snap: dict | None, base: str, quote: str) -> int:
     if not snap:
         return 0
-    pc = snap.get("pair_counts") or {}
+    pc = snap.get("live_pair_counts") or {}
     k = pair_key(base, quote)
     a, b = k.split("/")
     return int(pc.get(f"{a}/{b}", 0)) + int(pc.get(f"{b}/{a}", 0))
 
 
 def snapshot_around(manifest: list[dict], target_ts: int) -> dict | None:
-    if not manifest:
-        return None
+    """The live-count snapshot closest to target_ts, or None when none is
+    within SNAP_TOLERANCE_S, so "vs 24h" never comes from some other age."""
     best, best_delta = None, 10**18
-    for s in manifest:
+    for s in live_snapshots(manifest):
         d = abs(int(s.get("ts", 0)) - target_ts)
         if d < best_delta:
             best_delta, best = d, s
-    if best is None or abs(int(best.get("ts", 0)) - target_ts) > 18 * 3600:
+    if best is None or best_delta > SNAP_TOLERANCE_S:
         return None
     return best
 
 
+def live_amounts(offers: list[dict]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for o in offers:
+        cf = o.get("coin_from")
+        if not cf:
+            continue
+        try:
+            out[cf] = out.get(cf, 0.0) + float(o.get("amount_from_str") or 0)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def value_amounts(amounts: dict, prices: dict[str, float]) -> float:
+    """Whole-coin amounts at today's prices. Unpriced coins are skipped."""
+    return sum(float(a) * coin_usd(c, prices) for c, a in (amounts or {}).items())
+
+
+def liquidity_delta_pct(offers: list[dict], prices: dict[str, float], past: dict | None) -> float | None:
+    """Change in the book vs `past`, both valued at today's prices."""
+    if not past or not past.get("live_amounts"):
+        return None
+    then = value_amounts(past["live_amounts"], prices)
+    if then <= 0:
+        return None
+    return (value_amounts(live_amounts(offers), prices) - then) / then * 100
+
+
 def pair_sparkline(manifest: list[dict], base: str, quote: str, width: int = SPARK_W) -> list[int]:
-    snaps = manifest[-width:]
+    snaps = live_snapshots(manifest)[-width:]
     return [pair_count_at(s, base, quote) for s in snaps]
 
 
@@ -380,7 +449,7 @@ def render_top_pairs_section(
 
     rows = []
     for i, t in enumerate(pairs, 1):
-        sp = pair_spread(offers, t["base"], t["quote"])
+        sp = pair_spread(offers, t["base"], t["quote"], prices)
         sp_str = f"{spread_word(sp)} {sp:.1f}%" if sp is not None else "—"
         pct = f"{round(t['liq'] / total_liq * 100)}%" if total_liq else "—"
         delta = t["offers"] - pair_count_at(past, t["base"], t["quote"]) if past else None
@@ -411,18 +480,14 @@ def render_top_pairs_section(
     return table + "\n\n" + footer
 
 
-def fmt_snap_label(ts: int, mark_today: bool = False) -> str:
-    dt = datetime.fromtimestamp(ts, tz=timezone.utc)
-    label = dt.strftime("%d/%m")
-    if mark_today:
-        today = datetime.now(tz=timezone.utc).date()
-        if dt.date() == today:
-            label = f"*{label}"
-    return label
+def fmt_snap_time(ts: int) -> str:
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%H:%M")
 
 
 def render_activity_section(manifest: list[dict]) -> str:
-    snaps = manifest[-12:]
+    # Only entries that count live offers: older ones counted junk and
+    # expired offers too and would draw a false step.
+    snaps = live_snapshots(manifest)[-12:]
     if len(snaps) < 2:
         return ""
 
@@ -434,18 +499,22 @@ def render_activity_section(manifest: list[dict]) -> str:
         rng = mx - mn or 1
         grid = [[" "] * len(vals) for _ in range(height)]
         for i, v in enumerate(vals):
-            row = min(height - 1, int((v - mn) / rng * height))
+            # The lowest value fills one row and the highest fills all of them.
+            row = round((v - mn) / rng * (height - 1))
             for r in range(row + 1):
                 grid[height - 1 - r][i] = "#"
         lines = []
         for r in range(height):
             y = mx - (rng * r / max(1, height - 1))
-            lines.append(pad_left(int_fmt(round(y)), 3) + "|" + "".join(grid[r]))
+            # A flat series has one value; label only the row it is drawn on.
+            label = int_fmt(round(y)) if mx != mn or r == height - 1 else ""
+            lines.append(pad_left(label, 3) + "|" + "".join(grid[r]))
         return lines
 
     offers = series("active_offers")
     totals = series("num_offers")
-    pair_counts = [len(s.get("pair_counts") or {}) for s in snaps]
+    pair_counts = [int(s["unique_pairs"]) if isinstance(s.get("unique_pairs"), int)
+                   else len(s.get("pair_counts") or {}) for s in snaps]
 
     first_ts = int(snaps[0].get("ts", 0))
     last_ts = int(snaps[-1].get("ts", 0))
@@ -464,9 +533,11 @@ def render_activity_section(manifest: list[dict]) -> str:
         *chart(pair_counts),
     ]
 
-    labels = [fmt_snap_label(int(s.get("ts", 0)), i == len(snaps) - 1) for i, s in enumerate(snaps)]
+    # Start and end time under the x axis; one label per column does not fit.
+    t_start, t_end = fmt_snap_time(first_ts), fmt_snap_time(last_ts)
+    gap = max(1, len(snaps) - len(t_start) - len(t_end))
     lines.append("   +" + "-" * len(snaps))
-    lines.append("    " + "".join(pad_right(l, 2) for l in labels))
+    lines.append("    " + t_start + " " * gap + t_end + " UTC")
     lines.append(
         f"now {offers[-1]} live · {totals[-1]} total · {pair_counts[-1]} pairs"
     )
@@ -476,9 +547,11 @@ def render_activity_section(manifest: list[dict]) -> str:
 def render_makers_section(offers: list[dict], prices: dict[str, float]) -> str:
     makers = top_makers(offers, prices, 8)
     if not makers:
-        return "(no makers)"
-    return ascii_table(
-        ["Maker", "Offers", "Liq", "Pairs"],
+        return "(no live offers)"
+    note = ("BasicSwap uses a new address for each offer unless the maker sets a\n"
+            "fixed one, so one maker can fill several rows here.\n\n")
+    return note + ascii_table(
+        ["Address", "Offers", "Liq", "Pairs"],
         [[maker_label(m["addr"]), str(m["offers"]), fiat_compact(m["liq"]), str(m["pairs"])] for m in makers],
         ["l", "r", "r", "r"],
     )
@@ -553,10 +626,13 @@ def render_diff_section(manifest: list[dict]) -> str:
     if len(manifest) < 2:
         return ""
     prev, cur = manifest[-2], manifest[-1]
+    if int(prev.get("schema", 0) or 0) != int(cur.get("schema", 0) or 0):
+        # Live-only counts cannot be compared with the older all-offer counts.
+        return ""
     d_offers = int(cur.get("active_offers", 0)) - int(prev.get("active_offers", 0))
     d_total = int(cur.get("num_offers", 0)) - int(prev.get("num_offers", 0))
-    prev_pc = prev.get("pair_counts") or {}
-    cur_pc = cur.get("pair_counts") or {}
+    prev_pc = snap_pair_counts(prev)
+    cur_pc = snap_pair_counts(cur)
     prev_pairs = set(prev_pc.keys())
     cur_pairs = set(cur_pc.keys())
     gained = sorted(cur_pairs - prev_pairs)
@@ -636,17 +712,15 @@ def render_pair_txt(
     ]
     if not pair_offers:
         return f"{base}/{quote}\n\n(no live offers)\n"
-    firm, tip = posted_split(pair_offers, prices)
-    sp = pair_spread(offers, base, quote)
+    liq = sum(offer_usd(o, prices) for o in pair_offers)
+    sp = pair_spread(offers, base, quote, prices)
     lines = [
         f"{base} / {quote}",
         f"updated {book.get('updated_at', '—')}",
         "",
-        f"posted size  {fiat_compact(firm + tip)}",
-        f"firm         {fiat_compact(firm)}",
-        f"visible tip  {fiat_compact(tip)}",
+        f"listed size {fiat_compact(liq)}",
         f"live offers {len(pair_offers)}",
-        f"nets        {format_net_counts(count_offers_by_seen(pair_offers))}",
+        f"seen on     {format_net_counts(count_offers_by_seen(pair_offers))}",
     ]
     if sp is not None:
         lines.append(f"spread      {spread_word(sp)} · {sp:.2f}%")
@@ -664,21 +738,9 @@ def pair_file_slug(base: str, quote: str) -> str | None:
     return f"{base}-{quote}"
 
 
-def posted_split(offers: list[dict], prices: dict[str, float]) -> tuple[float, float]:
-    firm = tip = 0.0
-    for o in offers:
-        usd = offer_usd(o, prices)
-        if o.get("amount_negotiable"):
-            tip += usd
-        else:
-            firm += usd
-    return firm, tip
-
-
 def render_now_section(book: dict, offers: list[dict], prices: dict[str, float], manifest: list[dict], now: int) -> str:
-    pairs = book.get("unique_pairs") or len({pair_key(o["coin_from"], o["coin_to"]) for o in offers if o.get("coin_from")})
-    makers = book.get("unique_makers") or len({o["addr_from"] for o in offers if o.get("addr_from")})
-    newest = sum(1 for o in book.get("offers", []) if o.get("timestamp", 0) >= now - 86400)
+    pairs = len({pair_key(o["coin_from"], o["coin_to"]) for o in offers if o.get("coin_from") and o.get("coin_to")})
+    newest = book.get("new_offers_24h")
     age_s = now - int(book.get("timestamp", now))
 
     def age_short(s: int) -> str:
@@ -691,22 +753,28 @@ def render_now_section(book: dict, offers: list[dict], prices: dict[str, float],
         return f"{s // 86400}d"
 
     past = snapshot_around(manifest, now - 86400)
-    live_delta = None
-    if past and past.get("active_offers"):
-        live_delta = (len(offers) - int(past["active_offers"])) / int(past["active_offers"]) * 100
 
-    firm, tip = posted_split(offers, prices)
+    def delta(cur, field: str) -> str:
+        if past is None or cur is None or not isinstance(past.get(field), int):
+            return ""
+        d = int(cur) - int(past[field])
+        return f"  ({d:+d} vs 24h ago)" if d else "  (no change vs 24h ago)"
+
+    liq = sum(offer_usd(o, prices) for o in offers)
+    liq_pct = liquidity_delta_pct(offers, prices, past)
+    unpriced = sum(1 for o in offers if not is_priced(o, prices))
     lines = [
-        f"posted size       {fiat_compact(firm + tip)}",
-        f"firm              {fiat_compact(firm)}",
-        f"visible tip       {fiat_compact(tip)}",
-        f"active pairs      {int_fmt(pairs)}",
-        f"active makers     {int_fmt(makers)}",
-        f"live offers       {int_fmt(len(offers))}" + (f"  ({live_delta:+.1f}% vs 24h)" if live_delta else ""),
-        f"new offers · 24h   {int_fmt(newest)}",
+        f"listed size       {fiat_compact(liq)}"
+        + (f"  ({liq_pct:+.1f}% vs 24h ago)" if liq_pct is not None else ""),
+        f"live offers       {int_fmt(len(offers))}" + delta(len(offers), "active_offers"),
+        f"active pairs      {int_fmt(pairs)}" + delta(pairs, "unique_pairs"),
+        f"new offers · 24h  {int_fmt(newest) if isinstance(newest, int) else '—'}"
+        + delta(newest if isinstance(newest, int) else None, "new_offers_24h"),
         f"snapshot age      {age_short(age_s)}",
-        f"live by net       {format_net_counts(count_offers_by_seen(offers))}",
+        f"live seen on      {format_net_counts(count_offers_by_seen(offers))}",
     ]
+    if unpriced:
+        lines.append(f"unpriced          {int_fmt(unpriced)} live offers on coins with no market price")
     return "\n".join(lines)
 
 
@@ -714,7 +782,8 @@ def render_new_offers_24h(book: dict, now: int) -> str:
     cutoff = now - 86400
     by_pair: dict[str, int] = {}
     for o in book.get("offers", []):
-        if o.get("timestamp", 0) < cutoff or is_expired(o, now):
+        # A repost of an offer that was already listed is not new.
+        if o.get("timestamp", 0) < cutoff or is_expired(o, now) or o.get("repost_of"):
             continue
         cf, ct = o.get("coin_from"), o.get("coin_to")
         if not cf or not ct:
@@ -733,10 +802,6 @@ def render_new_offers_24h(book: dict, now: int) -> str:
 
 def render_bulletin(book: dict, offers: list[dict], prices: dict[str, float], manifest: list[dict], now: int) -> str:
     updated = book.get("updated_at", "—")
-    liq = sum(offer_usd(o, prices) for o in offers)
-    past = snapshot_around(manifest, now - 86400)
-    yday = snapshot_around(manifest, now - 2 * 86400)
-
     lines = [
         f"BasicSwap bulletin · {updated}",
         "",
@@ -749,12 +814,6 @@ def render_bulletin(book: dict, offers: list[dict], prices: dict[str, float], ma
         render_top_pairs_section(offers, prices, manifest, now),
     ]
 
-    if past:
-        d_offers = len(offers) - int(past.get("active_offers", len(offers)))
-        d_liq_pct = None
-        lines.extend(["", "vs ~24h ago", f"live offers  {d_offers:+d}"])
-    if yday and past:
-        lines.append(f"snapshots    {len(manifest)} in manifest")
 
     diff = render_diff_section(manifest)
     if diff:
@@ -782,7 +841,8 @@ def build_summary(book: dict, offers: list[dict], prices: dict[str, float]) -> d
         "active_offers": len(offers),
         "num_offers": book.get("num_offers"),
         "unique_pairs": book.get("unique_pairs"),
-        "unique_makers": book.get("unique_makers"),
+        "live_addresses": book.get("live_addresses"),
+        "new_offers_24h": book.get("new_offers_24h"),
         "usd_prices": ticker_prices,
         "top_pairs": [
             {
@@ -923,7 +983,7 @@ def build_ops_data(
         "market": {
             "active_offers": cur_active,
             "num_offers": book.get("num_offers"),
-            "unique_makers": book.get("unique_makers"),
+            "live_addresses": book.get("live_addresses"),
             "unique_pairs": book.get("unique_pairs"),
             "last_bsx_msg_ts": book.get("last_bsx_msg_ts"),
         },
@@ -1066,7 +1126,7 @@ def build_stats_txt(book: dict, offers: list[dict], prices: dict[str, float], ma
         "",
         "=" * w,
         "",
-        "Makers",
+        "Top addresses",
         "",
         render_makers_section(offers, prices),
     ])
@@ -1164,8 +1224,11 @@ def generate_plain_artifacts(
             {"bulletins": bulletins_manifest},
         )
 
+    # One file per live pair (the plain page links to any of them). Files for
+    # pairs with no live offers are removed so they cannot show stale numbers.
     pairs_dir = os.path.join(out_dir, "pairs")
-    for t in top_pairs(offers, prices, TOP_N):
+    written = set()
+    for t in top_pairs(offers, prices, limit=10**6):
         slug = pair_file_slug(t["base"], t["quote"])
         if not slug:
             continue
@@ -1173,6 +1236,14 @@ def generate_plain_artifacts(
             os.path.join(pairs_dir, slug + ".txt"),
             render_pair_txt(book, offers, prices, t["base"], t["quote"], now),
         )
+        written.add(slug + ".txt")
+    if os.path.isdir(pairs_dir):
+        for name in os.listdir(pairs_dir):
+            if name.endswith(".txt") and name not in written:
+                try:
+                    os.remove(os.path.join(pairs_dir, name))
+                except OSError:
+                    pass
 
     abs_out = os.path.abspath(out_dir)
     root = repo_root

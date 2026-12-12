@@ -20,7 +20,7 @@ SNAPSHOT = os.path.join(os.path.dirname(HERE), "orderbook.json")
 
 REQUIRED_TOPLEVEL = {
     "timestamp", "updated_at", "num_offers", "active_offers",
-    "unique_makers", "unique_pairs", "stats", "offers",
+    "live_addresses", "unique_pairs", "new_offers_24h", "stats", "offers",
 }
 # These per-offer keys are consumed by the UI in app.js.
 REQUIRED_OFFER_KEYS = {
@@ -38,7 +38,10 @@ def snapshot():
     if not os.path.exists(SNAPSHOT):
         pytest.skip("orderbook.json absent; run `scraper.py --auto -o orderbook.json`")
     with open(SNAPSHOT) as f:
-        return json.load(f)
+        book = json.load(f)
+    if "live_addresses" not in book:
+        pytest.skip("orderbook.json predates the live-only counts; rerun the scraper")
+    return book
 
 
 def test_snapshot_toplevel_schema(snapshot):
@@ -81,14 +84,25 @@ def test_snapshot_active_offers_count(snapshot):
 
 
 def test_snapshot_unique_counts_match(snapshot):
-    addrs = {o["addr_from"] for o in snapshot["offers"] if o.get("addr_from")}
+    """Address and pair counts cover live offers only."""
+    now = snapshot["timestamp"]
+    live = [o for o in snapshot["offers"]
+            if (o.get("timestamp", 0) + o.get("time_valid", 0)) > now]
+    addrs = {o["addr_from"] for o in live if o.get("addr_from")}
     pairs = {
         tuple(sorted([o["coin_from"], o["coin_to"]]))
-        for o in snapshot["offers"]
+        for o in live
         if o.get("coin_from") and o.get("coin_to")
     }
-    assert snapshot["unique_makers"] == len(addrs)
+    assert snapshot["live_addresses"] == len(addrs)
     assert snapshot["unique_pairs"] == len(pairs)
+
+
+def test_snapshot_offers_pass_basicswap_rules(snapshot):
+    """Every published offer is one a BasicSwap node would accept."""
+    now = snapshot["timestamp"]
+    for o in snapshot["offers"]:
+        assert scraper.offer_reject_reason(o, now) is None, o["msg_id"]
 
 
 def test_snapshot_stats_message_type_histogram(snapshot):
@@ -314,6 +328,74 @@ def test_reposts_collapsed_to_newest_live_copy():
     ids = {o["msg_id"] for o in out["offers"]}
     assert ids == {"rep-new", "ladder", "expired-dup", "other-maker"}
     assert out["stats"]["reposts_collapsed"] == 2
+
+
+# One AMM template as the wire delivers it: every field a node fills from its
+# own settings, with no addr_from yet.
+AMM_TEMPLATE = {
+    "coin_from": "XMR", "coin_to": "BTC", "coin_from_id": 6, "coin_to_id": 2,
+    "amount_from": 100 * 10**12, "amount_to": 73_000_000, "rate": 0.0073,
+    "min_bid_amount": 10**12, "time_valid": 1200, "swap_type": 5,
+    "lock_type": 1, "lock_value": 32, "protocol_version": 9,
+    "amount_negotiable": True, "rate_negotiable": False,
+    "auto_accept_type": 1, "message_nets": "smsg,nostr",
+}
+
+
+def test_reposts_from_fresh_addresses_collapsed():
+    """BasicSwap's AMM in "auto" address mode reposts from a new address each
+    time. Copies with identical size and node settings and a rate within
+    tolerance are one offer; a different lock_value or size means a different
+    maker or template, so those stay."""
+    import time as _time
+    now = int(_time.time())
+    listener = _fake_listener_with_offers()
+    listener.offers = {
+        "t-old": {**AMM_TEMPLATE, "msg_id": "t-old", "timestamp": now - 780,
+                  "addr_from": "PrVzXnSmMMaddressOne000000000000"},
+        "t-new": {**AMM_TEMPLATE, "msg_id": "t-new", "timestamp": now - 120,
+                  "addr_from": "PedzXoHFaddressTwo00000000000000",
+                  "amount_to": 73_220_000, "rate": 0.0073220},
+        "other-lock": {**AMM_TEMPLATE, "msg_id": "other-lock", "timestamp": now - 300,
+                       "addr_from": "PotherMakerAddress00000000000000",
+                       "lock_value": 48},
+        "other-size": {**AMM_TEMPLATE, "msg_id": "other-size", "timestamp": now - 200,
+                       "addr_from": "PthirdMakerAddress00000000000000",
+                       "amount_from": 90 * 10**12, "amount_to": 65_700_000},
+    }
+    out = listener.get_orderbook_dict()
+    by_id = {o["msg_id"]: o for o in out["offers"]}
+    assert set(by_id) == {"t-new", "other-lock", "other-size"}
+    assert by_id["t-new"]["repost_of"] == "t-old"
+    assert out["stats"]["reposts_collapsed"] == 1
+    assert out["active_offers"] == 3
+
+
+def test_new_offers_24h_skips_reposts_and_counts_live_pairs_only():
+    """A chain of reposts counts as one new offer, expired copies stay in the
+    book but do not count as live, and pairs are counted from live offers."""
+    import time as _time
+    now = int(_time.time())
+    listener = _fake_listener_with_offers()
+    listener.offers = {
+        # Expired copy, then its repost posted just after it expired.
+        "c1": {**AMM_TEMPLATE, "msg_id": "c1", "timestamp": now - 1500,
+               "addr_from": "Paaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        "c2": {**AMM_TEMPLATE, "msg_id": "c2", "timestamp": now - 260,
+               "addr_from": "Pbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        # Expired offer on a pair with nothing live.
+        "gone": {**AMM_TEMPLATE, "msg_id": "gone", "coin_from": "LTC",
+                 "coin_to": "BTC", "timestamp": now - 5000,
+                 "addr_from": "Pccccccccccccccccccccccccccccccccc"},
+    }
+    out = listener.get_orderbook_dict()
+    by_id = {o["msg_id"]: o for o in out["offers"]}
+    assert by_id["c2"]["repost_of"] == "c1"
+    assert out["num_offers"] == 3
+    assert out["active_offers"] == 1
+    assert out["unique_pairs"] == 1
+    assert out["live_addresses"] == 1
+    assert out["new_offers_24h"] == 2   # c1 and gone; c2 is a repost
 
 
 def test_offer_revoke_message_parser_round_trip():

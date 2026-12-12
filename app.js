@@ -61,14 +61,15 @@ function coinIconSrc(sym){
 
 // Mirrors basicswap/basicswap_util.py SwapTypes IntEnum.
 const SWAP_TYPES = {1:'Secret Hash',2:'Buyer First (legacy)',3:'Seller First 2-msg (legacy)',
-                    4:'Buyer First 2-msg (legacy)',5:'Adaptor Sig',6:'BCH Adaptor'};
+                    4:'Buyer First 2-msg (legacy)',5:'Adaptor Sig',6:'BCH Adaptor',7:'EVM Adaptor'};
 const SWAP_TYPE_DESC = {
   'Secret Hash':'Classic HTLC atomic swap: both coins lock funds with a hash preimage. Requires Bitcoin-style scripting on both sides.',
   'Adaptor Sig':'Adaptor-signature atomic swap (a.k.a. XMR swap). Works when one coin has no HTLC support — e.g. Monero, Wownero.',
   'BCH Adaptor':'Adaptor-signature swap tuned for Bitcoin Cash CashScript.',
+  'EVM Adaptor':'Adaptor-signature swap between an EVM coin (ETH, USDT0, USDC) held in a swap contract and a coin on the other chain.',
 };
 
-const REFRESH_INTERVAL_MS = 5*60*1000;       // client polls every 5 min (cron is */15)
+const REFRESH_INTERVAL_MS = 2*60*1000;       // the scraper publishes every ~2 min
 const STALE_AFTER_S       = 30*60;           // freshness pill flips amber after 30 min
 const VERY_STALE_AFTER_S  = 2*60*60;         // …and red after 2 hours
 const PRICE_CACHE_KEY     = 'bsx-mkts-prices-v1';
@@ -82,6 +83,14 @@ const HIST_WINDOWS = {
 };
 const HIST_CACHE_TTL_MS   = 30*60*1000;
 const TICKER_LIMIT        = 6;               // top-N pairs shown as tickers
+// An offer priced more than this fraction away from the market rate is shown
+// in the offers table but left out of best bid/ask, spread and depth. Test and
+// dust offers sit there and would otherwise make the book look crossed.
+const OFF_MARKET_BAND     = 0.5;
+// Manifest entries from this schema on carry live-only counts. Older entries
+// counted expired offers too, so comparisons skip them.
+const SNAP_SCHEMA         = 2;
+const SNAP_TOLERANCE_S    = 45*60;           // "24h ago" must be within this of 24h
 
 // Verified maker identities (see https://www.wizardswap.io/faq&page=basicswap).
 const KNOWN_MAKERS = {
@@ -164,10 +173,31 @@ const f = {
    PRICING HELPERS
    ============================================================================ */
 function coinUsd(t){ return latestPrices[COIN_GECKO_IDS[t]] || 0; }
-function offerUsdSize(o){ const p = coinUsd(o.coin_from); return p ? parseFloat(o.amount_from_str||0)*p : 0; }
+// USD value of what an offer puts up. When the coin on offer has no market
+// price, the coin it asks for stands in; with neither priced it is 0.
+function offerUsdSize(o){
+  const pf = coinUsd(o.coin_from);
+  if(pf) return parseFloat(o.amount_from_str||0)*pf;
+  const pt = coinUsd(o.coin_to);
+  return pt ? parseFloat(o.amount_to_str||0)*pt : 0;
+}
+function isPriced(o){ return !!(coinUsd(o.coin_from) || coinUsd(o.coin_to)); }
+// Market rate of one BASE in QUOTE, from USD reference prices.
+function marketRate(base, quote){
+  const b = coinUsd(base), q = coinUsd(quote);
+  return b && q ? b/q : null;
+}
+function isOffMarket(price, ref){ return !!(ref && price) && Math.abs(price/ref - 1) > OFF_MARKET_BAND; }
 function pairKey(a,b){ return a<b ? a+'/'+b : b+'/'+a; }
 function isExpired(o){ return (o.timestamp + (o.time_valid||0)) <= Math.floor(Date.now()/1000); }
-function liveOffers(){ return allOffers.filter(o => !isExpired(o)); }
+// The scraper already refuses offers a BasicSwap node would refuse. These
+// guards keep an older cached orderbook.json from bringing them back.
+function isPlausible(o){
+  const now = Math.floor(Date.now()/1000);
+  return (o.timestamp||0) <= now + 300 &&
+    !String(o.coin_from||'').startsWith('?') && !String(o.coin_to||'').startsWith('?');
+}
+function liveOffers(){ return allOffers.filter(o => !isExpired(o) && isPlausible(o)); }
 function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function matchesIdentity(o, q){
   if(!q) return true;
@@ -323,12 +353,16 @@ function makerTooltipHtml(addr, msgId, meta){
   return parts.join('');
 }
 const MAKER_TIP_ATTRS = 'data-tippy-allowhtml="true" data-tippy-theme="maker" data-tippy-maxwidth="320"';
-function offerRefMid(from, to){
-  const { bids, asks } = getBidsAsks(from, to);
-  if(bids.length && asks.length) return (bids[0].price + asks[0].price)/2;
-  if(asks.length) return asks[0].price;
-  if(bids.length) return bids[0].price;
-  return null;
+// Reference rate (QUOTE per BASE) for the "vs market" column: the market rate
+// from USD prices, or the order-book mid when a coin has no price.
+function refRate(base, quote){
+  const m = marketRate(base, quote);
+  if(m) return { rate: m, src: 'market' };
+  const { bids, asks } = getBidsAsks(base, quote);
+  if(bids.length && asks.length) return { rate: (bids[0].price + asks[0].price)/2, src: 'book' };
+  if(asks.length) return { rate: asks[0].price, src: 'book' };
+  if(bids.length) return { rate: bids[0].price, src: 'book' };
+  return { rate: null, src: null };
 }
 function renderOffersTableHead(showAll){
   const row = document.querySelector('#offers-table thead tr');
@@ -387,14 +421,22 @@ function paintCoinIcon(el, sym){
   el.textContent = String(sym||'?').charAt(0);
   el.style.background = m.c;
 }
+function spreadPct(bids, asks){
+  if(!bids.length || !asks.length) return null;
+  const mid = (bids[0].price + asks[0].price)/2;
+  return mid>0 ? ((asks[0].price - bids[0].price)/mid)*100 : null;
+}
 function spreadClass(p){
-  if(!isFinite(p) || p<0) return {cls:'text-slate-400', word:'—'};
+  if(p===null || p===undefined || !isFinite(p)) return {cls:'text-slate-400', word:'—'};
+  // A best bid above the best ask: the two offers could fill each other.
+  if(p<0)  return {cls:'text-amber-500', word:'crossed'};
   if(p<1)  return {cls:'text-emerald-500', word:'tight'};
   if(p<=3) return {cls:'text-amber-500',   word:'fair'};
   return    {cls:'text-rose-500',          word:'wide'};
 }
 function dirChip(dir, good, pct){
-  if(dir===null || dir===undefined || isNaN(dir) || dir===0) return '<span class="text-slate-400">no change</span>';
+  if(dir===null || dir===undefined || isNaN(dir)) return '<span class="text-slate-400" data-tippy-content="No snapshot from 24h ago yet.">—</span>';
+  if(dir===0 || (pct && Math.abs(dir)<0.05)) return '<span class="text-slate-400">no change</span>';
   const up = dir>0;
   const positive = good===undefined ? up : (good ? up : !up);
   const col = positive ? 'text-emerald-500' : 'text-rose-500';
@@ -410,24 +452,30 @@ function dirChip(dir, good, pct){
      - asks = offers selling BASE for QUOTE  (coin_from=base, coin_to=quote)
      - bids = offers buying  BASE with QUOTE (coin_from=quote, coin_to=base)
    Price is always expressed as QUOTE per BASE. amount is BASE units.
+   Offers priced more than OFF_MARKET_BAND away from the market rate are left
+   out (returned in `off`), so a dust or test offer cannot set the top of book.
    ============================================================================ */
 function getBidsAsks(base, quote){
-  const bids=[], asks=[];
+  const bids=[], asks=[], off=[];
+  const ref = marketRate(base, quote);
   liveOffers().forEach(o=>{
     const fa = parseFloat(o.amount_from_str), ta = parseFloat(o.amount_to_str);
     if(!fa || !ta) return;
+    let row = null, side = null;
     if(o.coin_from===base && o.coin_to===quote){
-      asks.push({price: ta/fa, amount: fa, total: ta, offer: o});
+      row = {price: ta/fa, amount: fa, total: ta, offer: o}; side = asks;
     } else if(o.coin_from===quote && o.coin_to===base){
-      bids.push({price: fa/ta, amount: ta, total: fa, offer: o});
+      row = {price: fa/ta, amount: ta, total: fa, offer: o}; side = bids;
     }
+    if(!row) return;
+    (isOffMarket(row.price, ref) ? off : side).push(row);
   });
   bids.sort((a,b)=> b.price - a.price);
   asks.sort((a,b)=> a.price - b.price);
   const qUsd = coinUsd(quote);
   let cumB=0, cumBu=0; bids.forEach(o=>{ cumB+=o.amount; cumBu+=o.total*qUsd; o.cum=cumB; o.cumUsd=cumBu; });
   let cumA=0, cumAu=0; asks.forEach(o=>{ cumA+=o.amount; cumAu+=o.total*qUsd; o.cum=cumA; o.cumUsd=cumAu; });
-  return {bids, asks};
+  return {bids, asks, off};
 }
 
 function getPairs(){
@@ -438,39 +486,62 @@ function getPairs(){
 
 // Heatmap aggregate: USD value of all live offers per (from,to) directed pair.
 function aggregateHeatmap(){
-  const liq = {}, coinSet = new Set();
+  const liq = {}, cnt = {}, coinSet = new Set();
   liveOffers().forEach(o=>{
     if(!o.coin_from || !o.coin_to) return;
     coinSet.add(o.coin_from); coinSet.add(o.coin_to);
     const k = o.coin_from + '|' + o.coin_to;
     liq[k] = (liq[k]||0) + offerUsdSize(o);
+    cnt[k] = (cnt[k]||0) + 1;
   });
-  return { liq, coins: [...coinSet].sort() };
+  return { liq, cnt, coins: [...coinSet].sort() };
 }
 function heatLookup(liq, a, b){
   const sum = (liq[a+'|'+b] || 0) + (liq[b+'|'+a] || 0);
   return sum>0 ? sum : undefined;
 }
+function heatCount(cnt, a, b){ return (cnt[a+'|'+b] || 0) + (cnt[b+'|'+a] || 0); }
 
 /* ============================================================================
    24h DELTA HELPERS (from snapshot manifest)
    ============================================================================ */
+// Manifest entries with live-only counts, oldest first.
+function liveSnapshots(){ return snapshotManifest.filter(s => (s.schema||0) >= SNAP_SCHEMA); }
+// The snapshot closest to targetTs, or null when none is within
+// SNAP_TOLERANCE_S. A "vs 24h" figure is never drawn from a snapshot of
+// some other age.
 function snapshotAround(targetTs){
-  if(!snapshotManifest.length) return null;
   let best=null, bestDelta=Infinity;
-  snapshotManifest.forEach(s=>{
+  liveSnapshots().forEach(s=>{
     const d = Math.abs((s.ts||0) - targetTs);
     if(d < bestDelta){ bestDelta = d; best = s; }
   });
-  // Only useful if the chosen snapshot is at least 6h away from "now" — otherwise it's a
-  // noisy short-window delta we'd rather not advertise as "vs last 24h".
-  if(Math.abs((best.ts||0) - targetTs) > 18*3600) return null;
-  return best;
+  return best && bestDelta <= SNAP_TOLERANCE_S ? best : null;
 }
+function snapshot24hAgo(){ return snapshotAround(Math.floor(Date.now()/1000) - 86400); }
 function deltaVs24h(currentValue, snapField){
-  const past = snapshotAround(Math.floor(Date.now()/1000) - 86400);
-  if(!past || past[snapField]==null) return null;
+  const past = snapshot24hAgo();
+  if(!past || typeof past[snapField] !== 'number' || currentValue===null || currentValue===undefined) return null;
   return currentValue - past[snapField];
+}
+// Whole coins offered per coin, like the manifest's live_amounts.
+function liveAmounts(offers){
+  const out = {};
+  offers.forEach(o=>{ if(o.coin_from) out[o.coin_from] = (out[o.coin_from]||0) + (parseFloat(o.amount_from_str)||0); });
+  return out;
+}
+// Value amounts at today's prices so a change in the book is not mixed up with
+// a change in prices. Coins without a price are skipped on both sides.
+function valueAmounts(amounts){
+  let usd = 0;
+  for(const [c, a] of Object.entries(amounts||{})) usd += a * coinUsd(c);
+  return usd;
+}
+function liquidityDeltaPct(offers){
+  const past = snapshot24hAgo();
+  if(!past || !past.live_amounts) return null;
+  const then = valueAmounts(past.live_amounts);
+  return then > 0 ? ((valueAmounts(liveAmounts(offers)) - then)/then)*100 : null;
 }
 
 /* ============================================================================
@@ -490,35 +561,7 @@ function updateFreshnessPill(){
   label.textContent = 'Updated ' + f.ageShort(age) + ' ago';
 }
 
-function postedSplit(offers){
-  let firm = 0, tip = 0;
-  offers.forEach(o => {
-    const usd = offerUsdSize(o);
-    if(o.amount_negotiable) tip += usd;
-    else firm += usd;
-  });
-  return { firm, tip, total: firm + tip };
-}
-function sizeBar(split, compact){
-  const total = split.total;
-  let firmPct = total > 0 ? (split.firm / total) * 100 : 0;
-  let tipPct = total > 0 ? 100 - firmPct : 0;
-  // $118 of firm against a $306K tip is a fraction of a pixel. Keep any
-  // non-zero side wide enough to see.
-  const MIN = 6;
-  if(split.firm > 0 && split.tip > 0){
-    if(firmPct < MIN){ firmPct = MIN; tipPct = 100 - MIN; }
-    else if(tipPct < MIN){ tipPct = MIN; firmPct = 100 - MIN; }
-  }
-  return `<div class="${compact ? '' : 'mt-3'} rounded-full bg-slate-200 dark:bg-ink-600 overflow-hidden flex" style="height:4px" title="Firm ${escAttr(f.fiat(split.firm))} · visible tip ${escAttr(f.fiat(split.tip))}">
-      <div class="h-full bar-firm" style="width:${firmPct}%"></div>
-      <div class="h-full bar-tip" style="width:${tipPct}%"></div>
-    </div>
-    <div class="flex justify-between gap-2 text-[11px] text-slate-400 mt-1">
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0 bar-firm" style="width:7px;height:7px"></span>Firm ${escAttr(f.fiatCompact(split.firm))}</span>
-      <span class="inline-flex items-center gap-1"><span class="rounded-sm shrink-0 bar-tip" style="width:7px;height:7px"></span>Tip ${escAttr(f.fiatCompact(split.tip))}</span>
-    </div>`;
-}
+function listedUsd(offers){ return offers.reduce((a,o)=> a + offerUsdSize(o), 0); }
 
 /* ============================================================================
    RENDER · HERO BAND
@@ -526,53 +569,50 @@ function sizeBar(split, compact){
 function renderHero(){
   const d = latestOrderbook || {};
   const offers = liveOffers();
-  const split = postedSplit(offers);
-  const pairs  = (typeof d.unique_pairs ==='number') ? d.unique_pairs  : getPairs().length;
-  const makers = (typeof d.unique_makers==='number') ? d.unique_makers : new Set(offers.map(o=>o.addr_from).filter(Boolean)).size;
-  const cutoff = Math.floor(Date.now()/1000) - 86400;
-  const newest = allOffers.filter(o => (o.timestamp||0) >= cutoff).length;
+  const total = listedUsd(offers);
+  const unpriced = offers.filter(o => !isPriced(o)).length;
+  const pairs = getPairs().length;
+  const newest = typeof d.new_offers_24h === 'number' ? d.new_offers_24h : null;
 
-  const dPairs  = deltaVs24h(pairs,  'unique_pairs');
-  const dMakers = deltaVs24h(makers, 'unique_makers');
-  const past    = snapshotAround(Math.floor(Date.now()/1000) - 86400);
-  const dActive = past ? (offers.length - (past.active_offers||0)) : null;
-  // Liquidity delta as a percentage of active offer count — no historical USD in manifest.
-  const dLiqPct = past && past.active_offers ? ((offers.length - past.active_offers)/past.active_offers)*100 : null;
+  const dPairs  = deltaVs24h(pairs, 'unique_pairs');
+  const dLive   = deltaVs24h(offers.length, 'active_offers');
+  const dNew    = deltaVs24h(newest, 'new_offers_24h');
+  const dLiqPct = liquidityDeltaPct(offers);
 
   const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set('hl-pairs',  f.int(pairs));
-  set('hl-makers', f.int(makers));
-  set('hl-new',    f.int(newest));
-  set('hl-liq',    f.fiatCompact(split.total));
+  set('hl-offers', f.int(offers.length));
+  set('hl-new',    newest===null ? '—' : f.int(newest));
+  set('hl-liq',    f.fiatCompact(total));
 
   const cards = [
-    { k:'Active pairs', v:pairs, fmt:'int', dir:dPairs, good:true,
-      tip:'Distinct coin pairs that currently have at least one live offer.' },
-    { k:'Active makers', v:makers, fmt:'int', dir:dMakers, good:true,
-      tip:'Unique offer-maker addresses with at least one live offer.' },
-    { k:'New offers · 24h', v:newest, fmt:'int', dir:dActive, good:true,
-      tip:'Offers whose timestamp is within the last 24h — a freshness / activity signal.' },
+    { k:'Live offers', v:offers.length, dir:dLive, good:true,
+      tip:'Offers that have not expired. A maker’s reposts of the same offer count once.' },
+    { k:'Active pairs', v:pairs, dir:dPairs, good:true,
+      tip:'Coin pairs with at least one live offer.' },
+    { k:'New offers · 24h', v:newest, dir:dNew, good:true,
+      tip:'Offers first posted in the last 24 hours. A repost of an offer that was already listed is not new.' },
   ];
+  const liqNote = unpriced ? `${f.int(unpriced)} ${unpriced===1?'offer':'offers'} on coins with no market price not included` : `across ${f.int(offers.length)} live offers`;
   const liqCard = `<div class="rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-5">
       <div class="text-xs text-slate-400 flex items-center gap-1 mb-2">Listed size
-        <span class="info" data-tippy-content="${escAttr('Posted USD on live offers. Firm is a fixed amount. Tip is the visible slice of an offer marked amount-negotiable; the rest is not in the message.')}"><svg><use href="#i-info"/></svg></span></div>
-      <div class="text-3xl font-bold tabular leading-none" data-tippy-content="${escAttr(f.fiat(split.total))}">${escAttr(f.fiatCompact(split.total))}</div>
-      ${sizeBar(split)}
+        <span class="info" data-tippy-content="${escAttr('USD value of what live offers put up for swap, at current market prices. Where the offered coin has no price, the coin it asks for is used instead. The 24h change values both books at today’s prices, so it shows the book growing or shrinking and not price moves.')}"><svg><use href="#i-info"/></svg></span></div>
+      <div class="text-3xl font-bold tabular leading-none" data-tippy-content="${escAttr(f.fiat(total))}">${escAttr(f.fiatCompact(total))}</div>
+      <div class="text-[11px] text-slate-400 mt-2">${escAttr(liqNote)}</div>
       <div class="flex items-center gap-3 text-xs mt-3">
         ${dirChip(dLiqPct, true, true)}
-        <span class="text-slate-400">vs&nbsp;last&nbsp;24h</span>
+        <span class="text-slate-400">vs&nbsp;24h&nbsp;ago</span>
       </div>
     </div>`;
   document.getElementById('hero-cards').innerHTML = liqCard + cards.map(h=>{
-    const val  = h.fmt==='fiat' ? f.fiatCompact(h.v) : f.int(h.v);
-    const full = h.fmt==='fiat' ? f.fiat(h.v)        : f.int(h.v);
+    const val = h.v===null ? '—' : f.int(h.v);
     return `<div class="rounded-2xl bg-white dark:bg-ink-800 border border-slate-200 dark:border-ink-600 p-5">
       <div class="text-xs text-slate-400 flex items-center gap-1 mb-2">${h.k}
-        <span class="info" data-tippy-content="${h.tip}"><svg><use href="#i-info"/></svg></span></div>
-      <div class="text-3xl font-bold tabular leading-none" data-tippy-content="${full}">${val}</div>
+        <span class="info" data-tippy-content="${escAttr(h.tip)}"><svg><use href="#i-info"/></svg></span></div>
+      <div class="text-3xl font-bold tabular leading-none">${val}</div>
       <div class="flex items-center gap-3 text-xs mt-4">
-        ${dirChip(h.dir, h.good, h.dpct)}
-        <span class="text-slate-400">vs&nbsp;last&nbsp;24h</span>
+        ${dirChip(h.dir, h.good)}
+        <span class="text-slate-400">vs&nbsp;24h&nbsp;ago</span>
       </div>
     </div>`;
   }).join('');
@@ -591,7 +631,7 @@ function heatColor(v, vMax){
   return `background:rgb(${c[0]},${c[1]},${c[2]})`;
 }
 function renderHeatmap(){
-  const { liq, coins } = aggregateHeatmap();
+  const { liq, cnt, coins } = aggregateHeatmap();
   const t = document.getElementById('heatmap');
   if(!t) return;
   if(coins.length < 2){
@@ -607,7 +647,18 @@ function renderHeatmap(){
     for(const c of coins){
       if(r===c){ html += '<td class="text-center py-2 text-slate-600">—</td>'; continue; }
       const v = heatLookup(liq, r, c);
-      if(v===undefined){ html += '<td class="text-center py-2 text-slate-700/40">·</td>'; continue; }
+      if(v===undefined){
+        const n = heatCount(cnt, r, c);
+        if(n){
+          // Live offers on coins with no market price: there, but not valued.
+          html += `<td class="text-center py-2 rounded cursor-pointer text-slate-400 hover:ring-2 ring-brand transition"
+                     data-tippy-content="${escAttr(r+'/'+c+' · '+n+' live '+(n===1?'offer':'offers')+', no market price for either coin')}"
+                     data-base="${escAttr(r)}" data-quote="${escAttr(c)}">n/a</td>`;
+        } else {
+          html += '<td class="text-center py-2 text-slate-700/40">·</td>';
+        }
+        continue;
+      }
       const light = v > vMax*0.4 ? '#fff' : '#cbd5e1';
       html += `<td class="text-center py-2 rounded cursor-pointer hover:ring-2 ring-brand transition"
                  style="${heatColor(v, vMax)};color:${light}"
@@ -635,21 +686,18 @@ function topPairs(limit){
   liveOffers().forEach(o=>{
     if(!o.coin_from || !o.coin_to) return;
     const k = pairKey(o.coin_from, o.coin_to);
-    if(!totals[k]) totals[k] = { liq:0, firm:0, tip:0, base: o.coin_from < o.coin_to ? o.coin_from : o.coin_to,
+    if(!totals[k]) totals[k] = { liq:0, n:0, base: o.coin_from < o.coin_to ? o.coin_from : o.coin_to,
                                         quote: o.coin_from < o.coin_to ? o.coin_to   : o.coin_from };
-    const usd = offerUsdSize(o);
-    totals[k].liq += usd;
-    if(o.amount_negotiable) totals[k].tip += usd;
-    else totals[k].firm += usd;
+    totals[k].liq += offerUsdSize(o);
+    totals[k].n += 1;
   });
   return Object.values(totals).sort((a,b)=> b.liq - a.liq).slice(0, limit);
 }
 function pairSparklineSeries(canonical){
-  // pair_counts is keyed by directional "FROM/TO" in the manifest. Sum the two directions.
-  if(!snapshotManifest.length) return [];
+  // Live offers per pair over the snapshots that count live offers only.
   const [a,b] = canonical.split('/');
-  return snapshotManifest.map(s=>{
-    const pc = s.pair_counts || {};
+  return liveSnapshots().map(s=>{
+    const pc = s.live_pair_counts || {};
     return (pc[a+'/'+b]||0) + (pc[b+'/'+a]||0);
   });
 }
@@ -677,12 +725,8 @@ function renderTickers(){
   }
   wrap.innerHTML = list.map((t,i)=>{
     const { bids, asks } = getBidsAsks(t.base, t.quote);
-    let spreadPct = null;
-    if(bids.length && asks.length){
-      const mid = (bids[0].price + asks[0].price)/2;
-      spreadPct = mid>0 ? ((asks[0].price - bids[0].price)/mid)*100 : null;
-    }
-    const sp = spreadClass(spreadPct);
+    const sprd = spreadPct(bids, asks);
+    const sp = spreadClass(sprd);
     const bUsd = coinUsd(t.base);
     const series = pairSparklineSeries(pairKey(t.base, t.quote));
     const up = series.length>=2 ? series[series.length-1] >= series[0] : true;
@@ -695,11 +739,11 @@ function renderTickers(){
         </div>
         <span class="text-xs text-slate-400">${f.fiatCompact(t.liq)} posted</span>
       </div>
-      ${sizeBar({ firm:t.firm, tip:t.tip, total:t.liq }, true)}
+      <div class="text-[11px] text-slate-400">${f.int(t.n)} live ${t.n===1?'offer':'offers'}</div>
       <div class="flex items-end justify-between gap-3 mt-2">
         <div>
           <div class="text-lg font-bold tabular">${bUsd ? f.fiat(bUsd) : '—'}</div>
-          <div class="text-xs"><span class="${sp.cls}">${spreadPct==null?'spread n/a':sp.word+' '+spreadPct.toFixed(2)+'%'}</span></div>
+          <div class="text-xs"><span class="${sp.cls}">${sprd==null?'spread n/a':sp.word+' '+sprd.toFixed(2)+'%'}</span></div>
           <a href="plain/?pair=${encodeURIComponent(t.base+'-'+t.quote)}" class="text-[10px] text-brand hover:underline mt-1 inline-block" onclick="event.stopPropagation()">plain →</a>
         </div>
         <div class="w-24 h-10"><canvas id="spark${i}"></canvas></div>
@@ -755,14 +799,14 @@ function selectPair(base, quote, opts){
   paintCoinIcon(document.getElementById('pair-i2'), quote);
   const sizeEl = document.getElementById('pair-size');
   if(sizeEl){
-    const pairSplit = postedSplit(liveOffers().filter(o =>
+    const pairOffers = liveOffers().filter(o =>
       (o.coin_from === base && o.coin_to === quote) ||
-      (o.coin_from === quote && o.coin_to === base)));
-    sizeEl.innerHTML = sizeBar(pairSplit, true);
+      (o.coin_from === quote && o.coin_to === base));
+    sizeEl.innerHTML = `<span class="text-[11px] text-slate-400">${escAttr(f.fiatCompact(listedUsd(pairOffers)))} listed · ${f.int(pairOffers.length)} live ${pairOffers.length===1?'offer':'offers'}</span>`;
   }
 
-  const { bids, asks } = getBidsAsks(base, quote);
-  window._book = { bids, asks };
+  const { bids, asks, off } = getBidsAsks(base, quote);
+  window._book = { bids, asks, off };
 
   const bestBid = bids[0] ? bids[0].price : null;
   const bestAsk = asks[0] ? asks[0].price : null;
@@ -771,11 +815,10 @@ function selectPair(base, quote, opts){
 
   const spreadEl = document.getElementById('pair-spread');
   if(spreadEl){
-    if(bestBid && bestAsk){
-      const mid = (bestBid + bestAsk)/2;
-      const spreadPct = mid>0 ? ((bestAsk - bestBid)/mid)*100 : null;
-      const s = spreadClass(spreadPct);
-      spreadEl.innerHTML = `<span class="${s.cls}">${s.word} · ${spreadPct.toFixed(2)}%</span>`;
+    const sprd = spreadPct(bids, asks);
+    if(sprd !== null){
+      const s = spreadClass(sprd);
+      spreadEl.innerHTML = `<span class="${s.cls}">${s.word} · ${sprd.toFixed(2)}%</span>`;
     } else {
       spreadEl.innerHTML = '<span class="text-slate-400">one-sided</span>';
     }
@@ -896,13 +939,7 @@ function renderOffers(){
   let rows = pool.filter(o => matchesIdentity(o, q) && matchesNetwork(o, networkFilter) && matchesCoins(o, coinFilter));
   if(showAll) rows.sort((a, b) => offerUsdSize(b) - offerUsdSize(a));
 
-  const pairRefRate = (!showAll && CUR) ? (function(){
-    const { bids, asks } = window._book || {bids:[],asks:[]};
-    if(bids.length && asks.length) return (bids[0].price + asks[0].price)/2;
-    if(bids.length) return bids[0].price;
-    if(asks.length) return asks[0].price;
-    return null;
-  })() : null;
+  const pairRef = (!showAll && CUR) ? refRate(CUR.base, CUR.quote) : null;
 
   const countEl = document.getElementById('offers-count');
   const coinBit = coinFilterLabel() ? ` · ${coinFilterLabel()}` : '';
@@ -933,32 +970,35 @@ function renderOffers(){
   document.getElementById('offers-body').innerHTML = rows.slice(0, limit).map(o=>{
     const fa = parseFloat(o.amount_from_str)||0, ta = parseFloat(o.amount_to_str)||0;
     const usd = (coinUsd(o.coin_from)*fa) || (coinUsd(o.coin_to)*ta) || 0;
-    let rateQuotePerBase, rateLabel, refRate, side;
+    let rateQuotePerBase, rateLabel, ref, side;
     if(showAll){
       rateQuotePerBase = fa ? ta/fa : null;
       rateLabel = `${o.coin_to}/${o.coin_from}`;
-      refRate = offerRefMid(o.coin_from, o.coin_to);
+      ref = refRate(o.coin_from, o.coin_to);
       side = 1;
     } else {
       const { base, quote } = CUR;
       rateQuotePerBase = (o.coin_from===base) ? (ta/fa) : (fa/ta);
       rateLabel = `${quote}/${base}`;
-      refRate = pairRefRate;
+      ref = pairRef;
       side = (o.coin_from===base) ? 1 : -1;
     }
     let mkt = null;
-    if(refRate && rateQuotePerBase){
-      // Taker perspective: green = better-than-mid rate for you taking this offer.
-      mkt = ((rateQuotePerBase - refRate)/refRate)*100*side*-1;
+    if(ref && ref.rate && rateQuotePerBase){
+      // Taker perspective: green = a better rate than the reference for you taking this offer.
+      mkt = ((rateQuotePerBase - ref.rate)/ref.rate)*100*side*-1;
     }
+    const refName = ref && ref.src === 'market' ? 'the market price' : 'the order-book mid (one of the coins has no market price)';
     const mktCls = mkt===null ? 'text-slate-400' : (Math.abs(mkt)<1 ? 'text-slate-400' : (mkt>=0?'text-emerald-500':'text-rose-500'));
     const mktStr = mkt===null ? '—' : ((mkt>=0?'▲':'▼')+' '+Math.abs(mkt).toFixed(2)+'%');
     const mktTip = mkt===null ? '' : (mkt>=0
-      ? `Taking this offer gives you a rate ${Math.abs(mkt).toFixed(2)}% better than the pair mid-price.`
-      : `Taking this offer costs you ${Math.abs(mkt).toFixed(2)}% more than the pair mid-price.`);
+      ? `Taking this offer gets you a rate ${Math.abs(mkt).toFixed(2)}% better than ${refName}.`
+      : `Taking this offer costs you ${Math.abs(mkt).toFixed(2)}% more than ${refName}.`);
+    const offMarket = !!(ref && ref.src === 'market' && isOffMarket(rateQuotePerBase, ref.rate));
     const typeLabel = SWAP_TYPES[o.swap_type] || 'unknown';
     const flags = [];
-    if(o.amount_negotiable) flags.push('amt neg');
+    if(offMarket)           flags.push('off-market');
+    if(o.amount_negotiable) flags.push('partial fills');
     if(o.rate_negotiable)   flags.push('rate neg');
     if(o.auto_accept_type)  flags.push('auto-accept');
     const expS = (o.timestamp + (o.time_valid||0)) - now;
@@ -1125,16 +1165,15 @@ function renderAdvanced(){
   const bsxMessages = (mtc.offer||0) + (mtc.bid||0) + (mtc.bid_accept||0) + (mtc.offer_revoke||0);
   const foreign = typeof s.not_for_us === 'number' ? s.not_for_us : (s.decrypt_errors||0);
   const age = d.timestamp ? Math.floor(Date.now()/1000) - d.timestamp : null;
-  // Liquidity-weighted median spread across pairs that have both sides.
+  // Liquidity-weighted median spread across pairs that have both sides. Each
+  // pair weighs as much as the USD listed on it.
   const items = [];
   getPairs().forEach(p=>{
     const [b,q] = p.split('/');
     const { bids, asks } = getBidsAsks(b, q);
-    if(!bids.length || !asks.length) return;
-    const mid = (bids[0].price + asks[0].price)/2;
-    if(!mid) return;
-    const spr = ((asks[0].price - bids[0].price)/mid)*100;
-    let liq = 0; bids.forEach(o=>liq+=o.cumUsd); asks.forEach(o=>liq+=o.cumUsd);
+    const spr = spreadPct(bids, asks);
+    if(spr === null) return;
+    const liq = listedUsd(bids.concat(asks).map(r => r.offer));
     items.push({spr, liq});
   });
   items.sort((a,b)=>a.spr-b.spr);
@@ -1144,14 +1183,17 @@ function renderAdvanced(){
 
   const fields = [
     {k:'SMSGs in',         v: f.int(s.msgs_received||0), tip:'Total secure-message envelopes ingested this snapshot.'},
-    {k:'BSX messages',     v: f.int(bsxMessages),        tip:'Messages recognised as BasicSwap offers, revokes, bids and accepts.'},
-    {k:'Foreign SMSGs',    v: f.int(foreign),            tip:'Envelopes on shared SMSG channels that are not BasicSwap traffic.'},
-    {k:'Snapshot age',     v: age!=null ? f.ageShort(age) : '—', tip:'Time since the public stats snapshot was rebuilt. Refresh cron runs every 15 min.'},
-    {k:'Listed offers',    v: f.int(d.num_offers||0),    tip:'All offers in the snapshot, including expired.'},
+    {k:'BSX messages',     v: f.int(bsxMessages),        tip:'BasicSwap offers, revokes, bids and accepts decoded this run over SMSG, Nostr and SimpleX together, so it can be higher than SMSGs in.'},
+    {k:'Foreign SMSGs',    v: f.int(foreign),            tip:'SMSG envelopes received this run that are not BasicSwap traffic.'},
+    {k:'Snapshot age',     v: age!=null ? f.ageShort(age) : '—', tip:'Time since the public stats snapshot was rebuilt. The scraper runs every few minutes.'},
+    {k:'Listed offers',    v: f.int(d.num_offers||0),    tip:'All offers in the snapshot, expired ones included.'},
     {k:'Active offers',    v: f.int(d.active_offers||0), tip:'Unexpired offers — the basis for every figure in this page.'},
     {k:'Offers revoked',   v: f.int(s.revoked_offers_dropped||0), tip:'Offers withdrawn by their maker via a signed revoke message and filtered from this snapshot.'},
     {k:'Invalid revokes',  v: f.int(s.revokes_invalid_sig||0), cls: (s.revokes_invalid_sig||0)>0 ? 'text-rose-500' : '', tip:'Revoke messages whose signature did not match the offer\u2019s maker address — ignored to prevent third-party censorship.'},
-    {k:'Orphan revokes',   v: f.int(s.revokes_orphan||0), tip:'Revoke messages whose offer was never seen this run — usually the offer already expired out of the SMSG buckets. Harmless.'},
+    {k:'Orphan revokes',   v: f.int(s.revokes_orphan||0), tip:'Revoke messages received this run whose offer was never seen. Usually the offer had already expired out of the SMSG buckets, which is harmless.'},
+    {k:'Reposts merged',   v: f.int(s.reposts_collapsed||0), tip:'Live offers left out because the same maker posted a newer copy of them. Counting both would list the same coins twice.'},
+    {k:'Offers refused',   v: f.int(Object.values(s.offers_rejected||{}).reduce((a,b)=>a+b,0)),
+      tip: escAttr('Offers a BasicSwap node would refuse, so no user could take them: unknown coins, amounts outside the chain limits, a validity outside 10 min to 48 h, or a timestamp in the future. ' + (Object.entries(s.offers_rejected||{}).map(([k,v])=>k.replace(/_/g,' ')+': '+v).join(', ') || 'None this run.'))},
     {k:'Median spread',    v: medianSpread!=null ? medianSpread.toFixed(2)+'%' : '—', tip:'Liquidity-weighted median spread across active two-sided pairs.'},
     {k:'Scraper run',      v: h.duration_s!=null ? h.duration_s+'s' : '—', tip:'Wall time of the most recent scraper run (lower is better).'},
     {k:'Nostr events',     v: f.int(s.nostr_events||0), tip:'Verified BasicSwap kind-4859 events pulled from public Nostr relays this run.'},
@@ -1161,7 +1203,7 @@ function renderAdvanced(){
     {k:'SimpleX offers',   v: f.int(s.simplex_offers||0), tip:'Offers first seen or newly attributed to SimpleX this run.'},
     {k:'Unknown coins',   v: Array.isArray(h.unknown_coin_ids) ? (h.unknown_coin_ids.length ? h.unknown_coin_ids.map(id => '?'+id).join(', ') : 'none') : '—',
       cls: (h.unknown_coin_ids||[]).length ? 'text-amber-500' : '',
-      tip:'Coin ids in this book with no ticker yet. A new id here is a coin BasicSwap added that this site has not mapped.'},
+      tip:'Coin ids seen in offers that this site has no ticker for. Their offers are left out of every figure. A new id here is either a coin BasicSwap has added and this site has not mapped yet, or an unmerged fork.'},
   ];
   document.getElementById('adv-body').innerHTML = fields.map(a=>`
     <div class="rounded-xl bg-slate-50 dark:bg-ink-700/50 p-3">

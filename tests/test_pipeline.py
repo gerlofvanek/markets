@@ -185,10 +185,22 @@ def test_orphan_revoke_counted():
     """A revoke whose offer we never saw must count as orphan, not invalid."""
     listener = fresh_listener()
     listener.revoke_requests["ab" * 28] = b"\x00" * 65
+    listener.run_revoke_ids.add("ab" * 28)
     book = listener.get_orderbook_dict()
     assert book["stats"]["revokes_orphan"] == 1
     assert book["stats"]["revokes_matched_offer"] == 0
     assert book["stats"]["revokes_invalid_sig"] == 0
+
+
+def test_persisted_revokes_are_not_orphans():
+    """Revokes loaded from --state-file were not received this run. They are
+    reported as revokes_persisted and kept out of the orphan count."""
+    listener = fresh_listener()
+    for i in range(5):
+        listener.revoke_requests[f"{i:02x}" * 28] = b"\x00" * 65
+    book = listener.get_orderbook_dict()
+    assert book["stats"]["revokes_orphan"] == 0
+    assert book["stats"]["revokes_persisted"] == 5
 
 
 def test_third_party_revoke_end_to_end_is_rejected():
@@ -280,19 +292,27 @@ def test_lookup_by_offer_id_matches_legacy_form():
 # merge_previous_offers
 # -----------------------------------------------------------------------------
 
+# A BTC -> XMR offer as a published orderbook.json stores it.
+VALID_BOOK_OFFER = {
+    "time_valid": 3600, "coin_from": "BTC", "coin_to": "XMR",
+    "coin_from_id": 2, "coin_to_id": 6,
+    "amount_from": 100_000_000, "amount_to": 140_000_000_000_000,
+    "amount_from_str": "1.00000000", "amount_to_str": "140.000000000000",
+    "min_bid_amount": 1_000_000, "rate": 1400000.0,
+}
+
+
 def test_merge_previous_offers(tmp_path):
     now = int(time.time())
     prev = {
         "offers": [
             # Still active -> carried over (derived fields stripped).
-            {"msg_id": "keep-1", "timestamp": now - 60, "time_valid": 3600,
-             "coin_from": "BTC", "coin_to": "XMR",
+            {**VALID_BOOK_OFFER, "msg_id": "keep-1", "timestamp": now - 60,
              "bid_count": 3, "highest_bid": {"amount": 1}},
             # Expired -> dropped.
             {"msg_id": "old-1", "timestamp": now - 7200, "time_valid": 60},
             # Collides with a freshly scraped offer -> fresh wins.
-            {"msg_id": "dup-1", "timestamp": now - 60, "time_valid": 3600,
-             "coin_from": "LTC", "coin_to": "XMR"},
+            {**VALID_BOOK_OFFER, "msg_id": "dup-1", "timestamp": now - 60},
         ]
     }
     path = str(tmp_path / "prev.json")
@@ -309,17 +329,43 @@ def test_merge_previous_offers(tmp_path):
     assert listener.offers["dup-1"]["coin_from"] == "FRESH"
     carried = listener.offers["keep-1"]
     assert "bid_count" not in carried and "highest_bid" not in carried
+    # The integer-unit rate of older books is republished in whole coins.
+    assert carried["rate"] == pytest.approx(140.0)
     assert listener.stats["offers_merged_from_previous"] == 1
+
+
+def test_merge_previous_offers_drops_invalid_offers(tmp_path):
+    """Junk carried in an older book must not survive the next merge: a
+    millisecond timestamp, a dust amount below the chain minimum and an
+    unknown coin id are each refused, as a BasicSwap node refuses them."""
+    now = int(time.time())
+    prev = {"offers": [
+        {**VALID_BOOK_OFFER, "msg_id": "ms-ts", "timestamp": now * 1000,
+         "time_valid": 86400},
+        {**VALID_BOOK_OFFER, "msg_id": "dust", "timestamp": now - 60,
+         "amount_to": 250_000, "amount_to_str": "0.000000250000"},
+        {**VALID_BOOK_OFFER, "msg_id": "coin22", "timestamp": now - 60,
+         "coin_from": "?22", "coin_from_id": 22},
+        {**VALID_BOOK_OFFER, "msg_id": "good", "timestamp": now - 60},
+    ]}
+    path = str(tmp_path / "prev.json")
+    with open(path, "w") as f:
+        json.dump(prev, f)
+    listener = fresh_listener()
+    assert scraper.merge_previous_offers(listener, path) == 1
+    assert set(listener.offers) == {"good"}
+    assert listener.stats["offers_rejected"] == {
+        "bad_timestamp": 1, "amount_to_out_of_range": 1, "unknown_coin": 1}
+    assert listener.unknown_coin_counts == {22: 1}
 
 
 def test_merge_previous_offers_drops_bad_ticker(tmp_path):
     now = int(time.time())
     prev = {
         "offers": [
-            {"msg_id": "html-1", "timestamp": now - 60, "time_valid": 3600,
-             "coin_from": "<not-a-ticker>", "coin_to": "XMR"},
-            {"msg_id": "ok-1", "timestamp": now - 60, "time_valid": 3600,
-             "coin_from": "BTC", "coin_to": "XMR"},
+            {**VALID_BOOK_OFFER, "msg_id": "html-1", "timestamp": now - 60,
+             "coin_from": "<not-a-ticker>"},
+            {**VALID_BOOK_OFFER, "msg_id": "ok-1", "timestamp": now - 60},
         ]
     }
     path = str(tmp_path / "prev.json")
@@ -667,3 +713,103 @@ def test_peer_tcp_reachable_refused():
     port = s.getsockname()[1]
     s.close()
     assert scraper.peer_tcp_reachable("127.0.0.1", port, timeout=0.3) is False
+
+
+# -----------------------------------------------------------------------------
+# BasicSwap offer rules, manifest retention
+# -----------------------------------------------------------------------------
+
+def _offer_payload(coin_from=2, coin_to=6, amount_from=100_000_000,
+                   amount_to=50_000_000_000_000, time_valid=3600) -> bytes:
+    proto = (
+        _varint_field(1, 4)
+        + _varint_field(2, coin_from)
+        + _varint_field(3, coin_to)
+        + _varint_field(4, amount_from)
+        + _varint_field(5, amount_to)
+        + _varint_field(6, 1_000_000)
+        + _varint_field(7, time_valid)
+        + _varint_field(10, 5)
+    )
+    return bytes([scraper.MessageTypes.OFFER]) + proto
+
+
+@pytest.mark.parametrize("payload,ts_scale,reason", [
+    # A client that writes milliseconds: the offer would never expire.
+    (_offer_payload(), 1000, "bad_timestamp"),
+    # Coin id 22 is claimed by several unmerged BasicSwap forks.
+    (_offer_payload(coin_from=22), 1, "unknown_coin"),
+    # 0.00000025 XMR is far below the 0.001 XMR chain minimum.
+    (_offer_payload(amount_to=250_000), 1, "amount_to_out_of_range"),
+    (_offer_payload(time_valid=86400 * 3), 1, "time_valid_out_of_range"),
+    (_offer_payload(coin_to=2), 1, "same_coin"),
+])
+def test_invalid_offers_are_refused_at_ingest(payload, ts_scale, reason):
+    listener = fresh_listener()
+    _, pkh, _ = make_maker()
+    env = build_smsg_envelope(payload, pkh, int(time.time()) * ts_scale)
+    listener._process_smsg_data(env)
+    assert listener.offers == {}
+    assert listener.stats["offers_rejected"] == {reason: 1}
+    # Seeing the same envelope again (e.g. over Nostr) does not count twice.
+    listener.ingest_smsg_bytes(env, seen_on=["nostr"])
+    assert listener.stats["offers_rejected"] == {reason: 1}
+
+
+def test_valid_offer_rate_is_in_whole_coins():
+    listener = fresh_listener()
+    _, pkh, _ = make_maker()
+    listener._process_smsg_data(build_smsg_envelope(_offer_payload(), pkh, int(time.time())))
+    (offer,) = listener.offers.values()
+    assert offer["rate"] == pytest.approx(50.0)   # 50 XMR per BTC
+
+
+def test_relay_decrypts_do_not_inflate_smsg_counts():
+    listener = fresh_listener()
+    _, pkh, _ = make_maker()
+    env = build_smsg_envelope(_offer_payload(), pkh, int(time.time()))
+    listener.ingest_smsg_bytes(env, seen_on=["nostr"])
+    assert listener.stats["msgs_decrypted"] == 0
+    assert listener.stats["relay_msgs_decrypted"] == 1
+
+
+def test_manifest_book_fields_live_only():
+    now = 1_800_000_000
+    book = {"timestamp": now, "new_offers_24h": 4, "offers": [
+        {"coin_from": "XMR", "coin_to": "BTC", "amount_from_str": "2.5",
+         "timestamp": now - 60, "time_valid": 600},
+        {"coin_from": "BTC", "coin_to": "XMR", "amount_from_str": "0.1",
+         "timestamp": now - 60, "time_valid": 600},
+        {"coin_from": "LTC", "coin_to": "XMR", "amount_from_str": "9",
+         "timestamp": now - 7200, "time_valid": 600},   # expired
+    ]}
+    f = scraper.manifest_book_fields(book)
+    assert f["schema"] == scraper.MANIFEST_SCHEMA
+    assert f["active_offers"] == 2
+    assert f["unique_pairs"] == 1
+    assert f["live_pair_counts"] == {"BTC/XMR": 2}
+    assert f["live_amounts"] == {"XMR": 2.5, "BTC": 0.1}
+    assert f["new_offers_24h"] == 4
+
+
+def test_thin_manifest_keeps_24h_of_history():
+    now = 1_800_000_000
+    entries = [{"ts": now - i * 120} for i in range(30 * 30)]   # 30h at 2 min
+    kept = scraper.thin_manifest(entries, now)
+    ts = [e["ts"] for e in kept]
+    assert ts == sorted(ts)
+    # Everything from the last 2h, then one per 15 min.
+    assert sum(1 for t in ts if t >= now - 2 * 3600) == 61
+    assert len(kept) < 200
+    # A snapshot within 15 min of 24h ago is always available.
+    assert min(abs(t - (now - 86400)) for t in ts) <= 15 * 60
+    assert min(ts) >= now - scraper.MANIFEST_SPAN_S
+
+
+def test_simplex_log_tail(tmp_path):
+    import simplex_scrape
+    assert simplex_scrape._log_tail(str(tmp_path)) == "(no client log)"
+    (tmp_path / "simplex_stdout.log").write_bytes(
+        b"starting\n\nline two\nerror: database migration needs confirmation\x07\n")
+    tail = simplex_scrape._log_tail(str(tmp_path), max_lines=2)
+    assert tail == "line two | error: database migration needs confirmation?"

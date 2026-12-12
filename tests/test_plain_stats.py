@@ -177,7 +177,7 @@ def test_stats_txt_golden_structure(book):
     lines = text.splitlines()
     assert lines[0] == "plain text market stats"
     assert "BasicSwap · SMSG · Nostr · SimpleX" in text
-    section_order = ["Now", "Top pairs", "Liquidity by coin", "Offer freshness", "New offers · 24h", "Makers"]
+    section_order = ["Now", "Top pairs", "Liquidity by coin", "Offer freshness", "New offers · 24h", "Top addresses"]
     positions = [text.index(s) for s in section_order]
     assert positions == sorted(positions)
     assert text.rstrip().endswith("full view: /")
@@ -214,3 +214,63 @@ def test_generate_plain_artifacts(tmp_path, book):
     pairs_dir = os.path.join(out, "pairs")
     if os.path.isdir(pairs_dir):
         assert any(f.endswith(".txt") for f in os.listdir(pairs_dir))
+
+
+PRICES = {"bitcoin": 47500.0, "monero": 334.0, "litecoin": 38.0}
+
+
+def _offer(cf, ct, af, at, ts=1_800_000_000, tv=1200, **kw):
+    return {"coin_from": cf, "coin_to": ct, "amount_from_str": str(af),
+            "amount_to_str": str(at), "timestamp": ts, "time_valid": tv, **kw}
+
+
+def test_off_market_offers_do_not_set_the_spread():
+    """A dust ask at 0.00025 XMR per BTC used to make BTC/XMR read -200%."""
+    offers = [
+        _offer("XMR", "BTC", 100, 0.7302),      # bid: 136.9 XMR per BTC
+        _offer("BTC", "XMR", 0.1, 14.4),        # ask: 144 XMR per BTC
+        _offer("BTC", "XMR", 0.001, 0.00000025),  # junk ask
+    ]
+    assert plain_stats.pair_spread(offers, "BTC", "XMR") < 0       # without prices: crossed
+    sp = plain_stats.pair_spread(offers, "BTC", "XMR", PRICES)
+    bid, ask = 100 / 0.7302, 144.0
+    assert sp == pytest.approx((ask - bid) / ((ask + bid) / 2) * 100)
+    assert plain_stats.spread_word(-1.0) == "crossed"
+
+
+def test_offer_usd_falls_back_to_the_asked_coin():
+    wow = _offer("WOW", "LTC", 1000, 10)
+    assert plain_stats.offer_usd(wow, PRICES) == pytest.approx(380.0)
+    assert plain_stats.offer_usd(_offer("WOW", "PART", 1, 1), PRICES) == 0.0
+
+
+def test_snapshot_around_needs_a_live_snapshot_near_24h_ago():
+    now = 1_800_000_000
+    old_schema = {"ts": now - 86400, "active_offers": 5}
+    six_hours = {"ts": now - 6 * 3600, "schema": 2, "active_offers": 7}
+    assert plain_stats.snapshot_around([old_schema, six_hours], now - 86400) is None
+    near = {"ts": now - 86400 + 600, "schema": 2, "active_offers": 9}
+    assert plain_stats.snapshot_around([old_schema, near, six_hours], now - 86400) is near
+
+
+def test_liquidity_delta_uses_todays_prices():
+    """Both books are valued at today's prices, so a price move alone is no change."""
+    offers = [_offer("XMR", "BTC", 10, 0.07)]
+    past = {"live_amounts": {"XMR": 5.0}}
+    assert plain_stats.liquidity_delta_pct(offers, PRICES, past) == pytest.approx(100.0)
+    assert plain_stats.liquidity_delta_pct(offers, PRICES, None) is None
+
+
+def test_now_section_has_no_makers_or_firm_tip(book):
+    offers = plain_stats.live_offers(book)
+    text = plain_stats.render_now_section(book, offers, PRICES, [], int(book["timestamp"]))
+    assert "makers" not in text and "firm" not in text and "tip" not in text
+    assert "listed size" in text and "live offers" in text
+
+
+def test_stale_pair_files_are_removed(tmp_path, book):
+    out = tmp_path / "plain"
+    (out / "pairs").mkdir(parents=True)
+    (out / "pairs" / "?19-PART.txt").write_text("stale\n", encoding="utf-8")
+    plain_stats.generate_plain_artifacts(book, str(out), fetch_usd=False, repo_root=str(tmp_path))
+    assert not (out / "pairs" / "?19-PART.txt").exists()

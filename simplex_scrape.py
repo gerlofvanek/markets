@@ -258,6 +258,22 @@ def _init_profile(bin_path, data_prefix, port, server):
             p.kill()
 
 
+def _log_tail(data_dir, max_lines=3, max_chars=300) -> str:
+    """Last lines of the client's stdout log, printable ASCII only."""
+    path = os.path.join(os.path.abspath(data_dir), "simplex_stdout.log")
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 4096))
+            raw = f.read().decode("utf-8", "replace")
+    except OSError:
+        return "(no client log)"
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()][-max_lines:]
+    text = " | ".join(lines)
+    text = "".join(c if 32 <= ord(c) < 127 else "?" for c in text)
+    return text[-max_chars:] or "(empty client log)"
+
+
 def start_simplex_client(bin_path, data_dir, port, server):
     # The client is started with cwd=data_dir. A relative binary or -d path
     # would then be resolved inside the data dir and raise FileNotFoundError
@@ -385,6 +401,11 @@ def collect_simplex_smsgs(
             while time.monotonic() < deadline:
                 if proc.poll() is not None:
                     meta["error"] = f"simplex-chat exited {proc.returncode}"
+                    # The client writes to a log inside the cached data dir, so
+                    # its reason never reaches the CI log. Print the last lines
+                    # here (job log only; meta["error"] is published).
+                    log.warning("SimpleX: client exited %s; last output: %s",
+                                proc.returncode, _log_tail(data_dir))
                     return [], meta
                 ws, resp, extras = try_attach(own_url, timeout=2)
                 if ws is not None:

@@ -27,7 +27,13 @@ const COIN_GECKO_IDS = {
   ETH:'ethereum', USDT0_STABLE:'tether', USDC_ARC:'usd-coin',
 };
 
-const REFRESH_MS = 5 * 60 * 1000;
+const REFRESH_MS = 2 * 60 * 1000;   // the scraper publishes every ~2 min
+// Offers priced more than this fraction away from the market rate stay in the
+// listings but are left out of best bid/ask, spread and the order book.
+const OFF_MARKET_BAND = 0.5;
+// Manifest entries from this schema on count live offers only.
+const SNAP_SCHEMA = 2;
+const SNAP_TOLERANCE_S = 45 * 60;
 const TOP_N = 10;
 const BOOK_DEFAULT = 6;
 const LISTINGS_DEFAULT = 40;
@@ -174,24 +180,32 @@ function kv(label, value, suffix) {
 }
 
 function coinUsd(t) { return latestPrices[COIN_GECKO_IDS[t]] || 0; }
+// USD value of what an offer puts up. When the coin on offer has no market
+// price, the coin it asks for stands in; with neither priced it is 0.
 function offerUsdSize(o) {
-  const p = coinUsd(o.coin_from);
-  return p ? parseFloat(o.amount_from_str || 0) * p : 0;
+  const pf = coinUsd(o.coin_from);
+  if (pf) return parseFloat(o.amount_from_str || 0) * pf;
+  const pt = coinUsd(o.coin_to);
+  return pt ? parseFloat(o.amount_to_str || 0) * pt : 0;
 }
-function postedSplit(offers) {
-  let firm = 0, tip = 0;
-  offers.forEach(o => {
-    const usd = offerUsdSize(o);
-    if (o.amount_negotiable) tip += usd;
-    else firm += usd;
-  });
-  return { firm, tip, total: firm + tip };
+function isPriced(o) { return !!(coinUsd(o.coin_from) || coinUsd(o.coin_to)); }
+function marketRate(base, quote) {
+  const b = coinUsd(base), q = coinUsd(quote);
+  return b && q ? b / q : null;
 }
+function isOffMarket(price, ref) { return !!(ref && price) && Math.abs(price / ref - 1) > OFF_MARKET_BAND; }
 function pairKey(a, b) { return a < b ? a + '/' + b : b + '/' + a; }
 function isExpired(o) {
   return (o.timestamp + (o.time_valid || 0)) <= Math.floor(Date.now() / 1000);
 }
-function liveOffers() { return allOffers.filter(o => !isExpired(o)); }
+// The scraper refuses offers a BasicSwap node would refuse; this keeps an
+// older cached orderbook.json from bringing them back.
+function isPlausible(o) {
+  const now = Math.floor(Date.now() / 1000);
+  return (o.timestamp || 0) <= now + 300
+    && !String(o.coin_from || '').startsWith('?') && !String(o.coin_to || '').startsWith('?');
+}
+function liveOffers() { return allOffers.filter(o => !isExpired(o) && isPlausible(o)); }
 function offerNets(o) {
   const advertised = (o.networks && o.networks.length) ? o.networks : [];
   const seen = (o.seen_on && o.seen_on.length) ? o.seen_on : [];
@@ -287,26 +301,33 @@ function renderCoinFilterBar() {
 }
 
 function spreadWord(p) {
-  if (!isFinite(p) || p < 0) return '—';
+  if (p == null || !isFinite(p)) return '—';
+  if (p < 0) return 'crossed';
   if (p < 1) return 'tight';
   if (p <= 3) return 'fair';
   return 'wide';
 }
 
+// Offers priced more than OFF_MARKET_BAND from the market rate are returned in
+// `off`, so a dust or test offer cannot set the top of book.
 function getBidsAsks(base, quote) {
-  const bids = [], asks = [];
+  const bids = [], asks = [], off = [];
+  const ref = marketRate(base, quote);
   liveOffers().forEach(o => {
     const fa = parseFloat(o.amount_from_str), ta = parseFloat(o.amount_to_str);
     if (!fa || !ta) return;
+    let row = null, side = null;
     if (o.coin_from === base && o.coin_to === quote) {
-      asks.push({ price: ta / fa, amount: fa, total: ta, offer: o });
+      row = { price: ta / fa, amount: fa, total: ta, offer: o }; side = asks;
     } else if (o.coin_from === quote && o.coin_to === base) {
-      bids.push({ price: fa / ta, amount: ta, total: fa, offer: o });
+      row = { price: fa / ta, amount: ta, total: fa, offer: o }; side = bids;
     }
+    if (!row) return;
+    (isOffMarket(row.price, ref) ? off : side).push(row);
   });
   bids.sort((a, b) => b.price - a.price);
   asks.sort((a, b) => a.price - b.price);
-  return { bids, asks };
+  return { bids, asks, off };
 }
 
 function topPairs(limit) {
@@ -335,22 +356,52 @@ function pairSpread(base, quote) {
   return (ask - bid) / ((ask + bid) / 2) * 100;
 }
 
+function liveSnapshots() { return snapshotManifest.filter(s => (s.schema || 0) >= SNAP_SCHEMA); }
+
+// The live-count snapshot closest to targetTs, or null when none is within
+// SNAP_TOLERANCE_S, so a "vs 24h" figure never comes from some other age.
 function snapshotAround(targetTs) {
-  if (!snapshotManifest.length) return null;
   let best = null, bestDelta = Infinity;
-  snapshotManifest.forEach(s => {
+  liveSnapshots().forEach(s => {
     const d = Math.abs((s.ts || 0) - targetTs);
     if (d < bestDelta) { bestDelta = d; best = s; }
   });
-  if (Math.abs((best.ts || 0) - targetTs) > 18 * 3600) return null;
-  return best;
+  return best && bestDelta <= SNAP_TOLERANCE_S ? best : null;
 }
 
+function snapshot24hAgo() { return snapshotAround(Math.floor(Date.now() / 1000) - 86400); }
+
 function deltaVs24h(currentValue, snapField) {
-  const past = snapshotAround(Math.floor(Date.now() / 1000) - 86400);
-  if (!past || past[snapField] == null) return null;
+  const past = snapshot24hAgo();
+  if (!past || typeof past[snapField] !== 'number' || currentValue == null) return null;
   return currentValue - past[snapField];
 }
+
+function liveAmounts(offers) {
+  const out = {};
+  offers.forEach(o => {
+    if (o.coin_from) out[o.coin_from] = (out[o.coin_from] || 0) + (parseFloat(o.amount_from_str) || 0);
+  });
+  return out;
+}
+
+// Values both books at today's prices so the change reflects the book, not prices.
+function valueAmounts(amounts) {
+  let usd = 0;
+  for (const [c, a] of Object.entries(amounts || {})) usd += a * coinUsd(c);
+  return usd;
+}
+
+function liquidityDeltaPct(offers) {
+  const past = snapshot24hAgo();
+  if (!past || !past.live_amounts) return null;
+  const then = valueAmounts(past.live_amounts);
+  return then > 0 ? ((valueAmounts(liveAmounts(offers)) - then) / then) * 100 : null;
+}
+
+// Live offers per pair: live_pair_counts in current entries, pair_counts
+// (all offers) in entries written before schema 2.
+function snapPairCounts(s) { return (s && (s.live_pair_counts || s.pair_counts)) || {}; }
 
 function parsePairParam(raw) {
   if (!raw) return null;
@@ -383,20 +434,19 @@ function parseRoute() {
 
 function pairCountAt(snap, base, quote) {
   if (!snap) return 0;
-  const pc = snap.pair_counts || {};
+  const pc = snap.live_pair_counts || {};
   const k = pairKey(base, quote);
   const [a, b] = k.split('/');
   return (pc[a + '/' + b] || 0) + (pc[b + '/' + a] || 0);
 }
 
 function pairSparklineSeries(base, quote) {
-  if (!snapshotManifest.length) return [];
-  const snaps = snapshotManifest.slice(-SPARK_W);
+  const snaps = liveSnapshots().slice(-SPARK_W);
   return snaps.map(s => pairCountAt(s, base, quote));
 }
 
 function pairDelta24h(base, quote, currentCount) {
-  const past = snapshotAround(Math.floor(Date.now() / 1000) - 86400);
+  const past = snapshot24hAgo();
   if (!past) return null;
   return currentCount - pairCountAt(past, base, quote);
 }
@@ -412,11 +462,9 @@ function asciiSparkline(data) {
   }).join('').padEnd(SPARK_W, '·');
 }
 
-function fmtSnapLabel(ts, markNow) {
+function fmtSnapTime(ts) {
   const d = new Date(ts * 1000);
-  const label = String(d.getUTCDate()).padStart(2, '0') + '/'
-    + String(d.getUTCMonth() + 1).padStart(2, '0');
-  return markNow ? '*' + label : label;
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
 }
 
 function totalNetworkLiq() {
@@ -754,35 +802,23 @@ function suffix24h(delta, deltaPct) {
 function renderNow() {
   const d = latestOrderbook || {};
   const offers = liveOffers();
-  const split = postedSplit(offers);
-
-  const pairs = typeof d.unique_pairs === 'number' ? d.unique_pairs : new Set(
-    offers.map(o => pairKey(o.coin_from, o.coin_to))
-  ).size;
-  const makers = typeof d.unique_makers === 'number' ? d.unique_makers
-    : new Set(offers.map(o => o.addr_from).filter(Boolean)).size;
-  const cutoff = Math.floor(Date.now() / 1000) - 86400;
-  const newest = allOffers.filter(o => (o.timestamp || 0) >= cutoff).length;
-
-  const past = snapshotAround(Math.floor(Date.now() / 1000) - 86400);
-  const dLiqPct = past && past.active_offers
-    ? ((offers.length - past.active_offers) / past.active_offers) * 100 : null;
-  const liveDeltaPct = past
-    ? ((offers.length - past.active_offers) / Math.max(1, past.active_offers)) * 100 : null;
+  const total = offers.reduce((a, o) => a + offerUsdSize(o), 0);
+  const unpriced = offers.filter(o => !isPriced(o)).length;
+  const pairs = new Set(offers.map(o => pairKey(o.coin_from, o.coin_to))).size;
+  const newest = typeof d.new_offers_24h === 'number' ? d.new_offers_24h : null;
 
   const ts = d.timestamp;
   const age = ts ? Math.floor(Date.now() / 1000) - ts : null;
 
-  return [
-    kv('posted size', f.fiatCompact(split.total), suffix24h(null, dLiqPct)),
-    kv('firm', f.fiatCompact(split.firm)),
-    kv('visible tip', f.fiatCompact(split.tip)),
+  const lines = [
+    kv('listed size', f.fiatCompact(total), suffix24h(null, liquidityDeltaPct(offers))),
+    kv('live offers', f.int(offers.length), suffix24h(deltaVs24h(offers.length, 'active_offers'))),
     kv('active pairs', f.int(pairs), suffix24h(deltaVs24h(pairs, 'unique_pairs'))),
-    kv('active makers', f.int(makers), suffix24h(deltaVs24h(makers, 'unique_makers'))),
-    kv('live offers', f.int(offers.length), suffix24h(null, liveDeltaPct)),
-    kv('new offers · 24h', f.int(newest)),
+    kv('new offers · 24h', newest == null ? '—' : f.int(newest), suffix24h(deltaVs24h(newest, 'new_offers_24h'))),
     kv('snapshot age', age != null ? f.ageShort(age) : '—'),
-  ].join('\n');
+  ];
+  if (unpriced) lines.push(kv('unpriced', f.int(unpriced) + ' live offers on coins with no market price'));
+  return lines.join('\n');
 }
 
 function renderTopPairsSection(watchlist, highlightPair) {
@@ -875,7 +911,9 @@ function renderTopPairsSection(watchlist, highlightPair) {
 }
 
 function renderActivityChart() {
-  const snaps = snapshotManifest.slice(-12);
+  // Only entries that count live offers: older ones counted junk and expired
+  // offers too and would draw a false step.
+  const snaps = liveSnapshots().slice(-12);
   if (snaps.length < 2) return '';
 
   function series(field) {
@@ -883,7 +921,8 @@ function renderActivityChart() {
   }
 
   function pairCountSeries() {
-    return snaps.map(s => Object.keys(s.pair_counts || {}).length);
+    return snaps.map(s => typeof s.unique_pairs === 'number' ? s.unique_pairs
+      : Object.keys(s.pair_counts || {}).length);
   }
 
   function chart(vals, height) {
@@ -892,13 +931,16 @@ function renderActivityChart() {
     const rng = max - min || 1;
     const grid = Array.from({ length: height }, () => Array(snaps.length).fill(' '));
     vals.forEach((v, i) => {
-      const row = Math.min(height - 1, Math.floor(((v - min) / rng) * height));
+      // The lowest value fills one row and the highest fills all of them.
+      const row = Math.round(((v - min) / rng) * (height - 1));
       for (let r = 0; r <= row; r++) grid[height - 1 - r][i] = '#';
     });
     const lines = [];
     for (let r = 0; r < height; r++) {
       const yVal = max - (rng * r / Math.max(1, height - 1));
-      lines.push(padLeft(f.int(Math.round(yVal)), 3) + '|' + grid[r].join(''));
+      // A flat series has one value; label only the row it is drawn on.
+      const label = (max !== min || r === height - 1) ? f.int(Math.round(yVal)) : '';
+      lines.push(padLeft(label, 3) + '|' + grid[r].join(''));
     }
     return lines;
   }
@@ -910,9 +952,9 @@ function renderActivityChart() {
   const lastTs = snaps[snaps.length - 1].ts || 0;
   const spanH = Math.max(1, Math.round((lastTs - firstTs) / 3600));
 
-  const labels = snaps.map((s, i) =>
-    fmtSnapLabel(s.ts || 0, i === snaps.length - 1)
-  );
+  // Start and end time (UTC) under the x axis; one label per column does not fit.
+  const tStart = fmtSnapTime(firstTs), tEnd = fmtSnapTime(lastTs);
+  const axisLabels = tStart + ' '.repeat(Math.max(1, snaps.length - tStart.length - tEnd.length)) + tEnd;
 
   const lines = [
     'last ' + snaps.length + ' snapshots · ~' + spanH + 'h window',
@@ -926,7 +968,7 @@ function renderActivityChart() {
     'active pairs',
     ...chart(pairs),
     '   +' + '-'.repeat(snaps.length),
-    '    ' + labels.map(l => padRight(l, 2)).join(''),
+    '    ' + axisLabels + ' UTC',
     'now ' + offers[offers.length - 1] + ' live · '
       + totals[totals.length - 1] + ' total · '
       + pairs[pairs.length - 1] + ' pairs',
@@ -936,9 +978,10 @@ function renderActivityChart() {
 
 function renderMakersTable() {
   const makers = topMakers(8);
-  if (!makers.length) return '(no makers)';
-  return asciiTable(
-    ['Maker', 'Offers', 'Liq', 'Pairs'],
+  if (!makers.length) return '(no live offers)';
+  return 'BasicSwap uses a new address for each offer unless the maker sets a\n'
+    + 'fixed one, so one maker can fill several rows here.\n\n' + asciiTable(
+    ['Address', 'Offers', 'Liq', 'Pairs'],
     makers.map(m => [
       knownMakerLabel(m.addr),
       String(m.offers),
@@ -953,10 +996,13 @@ function renderDiffSection() {
   if (snapshotManifest.length < 2) return '';
   const prev = snapshotManifest[snapshotManifest.length - 2];
   const cur = snapshotManifest[snapshotManifest.length - 1];
+  // Live-only counts cannot be compared with the older all-offer counts.
+  if ((prev.schema || 0) !== (cur.schema || 0)) return '';
   const dOffers = (cur.active_offers || 0) - (prev.active_offers || 0);
   const dTotal = (cur.num_offers || 0) - (prev.num_offers || 0);
-  const prevPairs = new Set(Object.keys(prev.pair_counts || {}));
-  const curPairs = new Set(Object.keys(cur.pair_counts || {}));
+  const prevPc = snapPairCounts(prev), curPc = snapPairCounts(cur);
+  const prevPairs = new Set(Object.keys(prevPc));
+  const curPairs = new Set(Object.keys(curPc));
   const gained = [...curPairs].filter(k => !prevPairs.has(k)).sort();
   const lost = [...prevPairs].filter(k => !curPairs.has(k)).sort();
 
@@ -978,15 +1024,16 @@ function renderDiffSection() {
   const movers = [];
   [...curPairs].forEach(k => {
     if (!prevPairs.has(k)) return;
-    const d = (cur.pair_counts[k] || 0) - (prev.pair_counts[k] || 0);
-    if (d) movers.push([k, d, prev.pair_counts[k] || 0, cur.pair_counts[k] || 0]);
+    const d = (curPc[k] || 0) - (prevPc[k] || 0);
+    if (d) movers.push([k, d, prevPc[k] || 0, curPc[k] || 0]);
   });
   movers.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   if (movers.length) {
     lines.push('');
     lines.push('pair offer churn (top)');
+    const keyW = Math.max(12, ...movers.slice(0, 8).map(m => m[0].length)) + 1;
     movers.slice(0, 8).forEach(([k, d, a, b]) => {
-      lines.push('  ' + padRight(k, 12) + (d >= 0 ? '+' : '') + d + '  (' + a + ' → ' + b + ')');
+      lines.push('  ' + padRight(k, keyW) + (d >= 0 ? '+' : '') + d + '  (' + a + ' → ' + b + ')');
     });
   }
   return lines.join('\n');
@@ -1057,8 +1104,9 @@ function asciiCoffeeHtml() {
 function renderNewOffers24h() {
   const cutoff = Math.floor(Date.now() / 1000) - 86400;
   const byPair = {};
-  allOffers.forEach(o => {
-    if ((o.timestamp || 0) < cutoff || isExpired(o)) return;
+  liveOffers().forEach(o => {
+    // A repost of an offer that was already listed is not new.
+    if ((o.timestamp || 0) < cutoff || o.repost_of) return;
     const k = pairKey(o.coin_from, o.coin_to);
     byPair[k] = (byPair[k] || 0) + 1;
   });
@@ -1144,14 +1192,13 @@ function renderPairDetail(base, quote) {
     (o.coin_from === base && o.coin_to === quote) ||
     (o.coin_from === quote && o.coin_to === base)
   );
-  const split = postedSplit(pairOffers);
   stats.push(
-    kv('posted size', f.fiatCompact(split.total)),
-    kv('firm', f.fiatCompact(split.firm)),
-    kv('visible tip', f.fiatCompact(split.tip)),
+    kv('listed size', f.fiatCompact(liq)),
     kv('live offers', f.int(count)),
-    kv('nets', formatNetCounts(countLiveBySeen(pairOffers))),
+    kv('seen on', formatNetCounts(countLiveBySeen(pairOffers))),
   );
+  const offN = getBidsAsks(base, quote).off.length;
+  if (offN) stats.push(kv('off-market', f.int(offN) + ' priced over 50% from the market, left out of the book'));
 
   const delta = pairDelta24h(base, quote, count);
   if (delta != null) {
@@ -1192,8 +1239,8 @@ function renderNetwork() {
   const h = latestHealth || {};
   const msgsIn = st.msgs_received ?? h.msgs_received ?? '—';
   const bsxMsgs = st.offers_parsed ?? h.offers_parsed ?? '—';
-  const foreign = (typeof msgsIn === 'number' && typeof st.msgs_decrypted === 'number')
-    ? msgsIn - st.msgs_decrypted : '—';
+  const foreign = typeof st.not_for_us === 'number' ? st.not_for_us : '—';
+  const refused = Object.values(st.offers_rejected || {}).reduce((a, b) => a + b, 0);
 
   const nostrLine = [
     h.nostr_events != null ? f.int(h.nostr_events) + ' events' : null,
@@ -1201,7 +1248,7 @@ function renderNetwork() {
     h.nostr_relays_ok != null ? f.int(h.nostr_relays_ok) + ' relays' : null,
   ].filter(Boolean).join(' · ') || '—';
   const simplexLine = [
-    h.simplex_ok === true ? 'ok' : (h.simplex_ok === false ? 'down' : null),
+    h.simplex_ok == null ? null : (h.simplex_ok ? 'ok' : 'down'),
     h.simplex_messages != null ? f.int(h.simplex_messages) + ' msgs' : null,
     h.simplex_offers != null ? f.int(h.simplex_offers) + ' offers' : null,
   ].filter(Boolean).join(' · ') || '—';
@@ -1210,8 +1257,10 @@ function renderNetwork() {
     kv('SMSGs in', f.int(msgsIn)),
     kv('Nostr', nostrLine),
     kv('SimpleX', simplexLine),
-    kv('live by net', formatNetCounts(countLiveBySeen())),
-    kv('BSX messages', f.int(bsxMsgs)),
+    kv('live seen on', formatNetCounts(countLiveBySeen()) + ' (an offer on two nets counts on both)'),
+    kv('offers decoded', f.int(bsxMsgs)),
+    kv('offers refused', f.int(refused)),
+    kv('reposts merged', f.int(st.reposts_collapsed || 0)),
     kv('foreign SMSGs', typeof foreign === 'number' ? f.int(foreign) : foreign),
     kv('scrape duration', h.duration_s != null ? h.duration_s + 's' : '—'),
     kv('msg rate', h.msg_rate_per_s != null ? h.msg_rate_per_s.toFixed(1) + '/s' : '—'),
@@ -1408,7 +1457,7 @@ function renderPage() {
 
     if (makersText) {
       html += hr('=', w);
-      html += block('Makers', makersText);
+      html += block('Top addresses', makersText);
     }
 
     if (diffText) {

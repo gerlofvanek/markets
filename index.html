@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Live BasicSwap DEX markets — liquidity, pairs, makers and order book from Particl SMSG, Nostr and SimpleX." />
+<meta name="description" content="Live BasicSwap DEX markets — liquidity, pairs and order book from Particl SMSG, Nostr and SimpleX." />
 <meta name="theme-color" content="#0b1220" />
 <title>BasicSwap · Markets</title>
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
@@ -99,10 +99,6 @@
   .dark .nav-link:hover { color: #e2e8f0; background: rgba(255,255,255,.05); }
   .nav-link-current { color: #1e293b; background: rgba(15,23,42,.07); }
   .dark .nav-link-current { color: #e2e8f0; background: rgba(255,255,255,.07); }
-  .bar-firm { background: #6d7e96; }
-  .bar-tip { background: #9aabbe; }
-  .dark .bar-firm { background: #364a62; }
-  .dark .bar-tip { background: #4a6078; }
 </style>
 </head>
 
@@ -171,7 +167,7 @@
   <section>
     <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base mb-3">
       <span id="hl-pairs" class="font-semibold text-slate-800 dark:text-white">—</span> active pairs ·
-      <span id="hl-makers" class="font-semibold text-slate-800 dark:text-white">—</span> makers ·
+      <span id="hl-offers" class="font-semibold text-slate-800 dark:text-white">—</span> live offers ·
       <span id="hl-new" class="font-semibold text-slate-800 dark:text-white">—</span> new offers ·
       <span id="hl-liq" class="font-semibold text-slate-800 dark:text-white">—</span> posted
     </p>
@@ -183,7 +179,7 @@
     <div class="flex items-center justify-between flex-wrap gap-2 mb-1">
       <h2 class="font-semibold flex items-center gap-2">
         Liquidity heatmap
-        <span class="info" data-tippy-content="Total USD value of live offers between each pair, summed across both directions. Click a cell to inspect that pair."><svg><use href="#i-info"/></svg></span>
+        <span class="info" data-tippy-content="Total USD value of live offers between each pair, summed across both directions. A cell reading n/a has live offers on coins with no market price. Click a cell to inspect that pair."><svg><use href="#i-info"/></svg></span>
       </h2>
       <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <span>low</span>
@@ -226,7 +222,7 @@
       <div class="hidden sm:grid grid-cols-3 gap-x-6 text-xs">
         <div><div class="text-slate-400">Best bid</div><div class="tabular text-emerald-500 font-semibold" id="pair-bid">—</div></div>
         <div><div class="text-slate-400">Best ask</div><div class="tabular text-rose-500 font-semibold" id="pair-ask">—</div></div>
-        <div><div class="text-slate-400 flex items-center gap-1">Spread <span class="info" data-tippy-content="Gap between the best buy and best sell price. Tighter = better pricing for takers."><svg><use href="#i-info"/></svg></span></div><div id="pair-spread" class="font-semibold">—</div></div>
+        <div><div class="text-slate-400 flex items-center gap-1">Spread <span class="info" data-tippy-content="Gap between the best buy and best sell price. A smaller gap means better pricing for users taking offers. Offers priced more than 50% away from the market are left out, and a best bid above the best ask shows as crossed."><svg><use href="#i-info"/></svg></span></div><div id="pair-spread" class="font-semibold">—</div></div>
       </div>
       <div class="ml-auto flex items-center gap-2">
         <span class="text-xs text-slate-400">Price unit</span>

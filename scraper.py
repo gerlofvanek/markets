@@ -139,6 +139,84 @@ COIN_TICKERS = {
 COIN_DECIMALS = {6: 12, 9: 11}
 DEFAULT_DECIMALS = 8
 
+# Offer acceptance rules mirrored from BasicSwap (basicswap.py processOffer,
+# validateOfferAmounts, validateOfferValidTime and each coin's mainnet
+# chainparams). A BasicSwap node drops an offer that fails any of these, so a
+# user could never take it and it must not count towards the published book.
+# Keep in sync with basicswap/interface/*/chainparams.py.
+MIN_OFFER_VALID_S = 10 * 60
+MAX_OFFER_VALID_S = 48 * 60 * 60
+# The SMSG timestamp comes from the sender. Anything further ahead than this is
+# a broken client (some write milliseconds), and such an offer would otherwise
+# never expire.
+MAX_FUTURE_SKEW_S = 5 * 60
+_C8 = 10 ** 8
+# coin id -> (min amount, max amount) in the coin's integer units.
+COIN_AMOUNT_LIMITS = {
+    1: (_C8, 10_000_000 * _C8),                 # PART
+    2: (_C8 // 2000, 10_000_000 * _C8),         # BTC  0.0005
+    3: (_C8 // 100, 10_000_000 * _C8),          # LTC  0.01
+    4: (_C8 // 100, 10_000_000 * _C8),          # DCR  0.01
+    5: (_C8, 10_000_000 * _C8),                 # NMC
+    6: (10 ** 12 // 1000, 10_000_000 * 10 ** 12),  # XMR 0.001
+    7: (_C8, 10_000_000 * _C8),                 # PART_BLIND
+    8: (_C8, 10_000_000 * _C8),                 # PART_ANON
+    9: (10 ** 11, 10_000_000 * 10 ** 11),       # WOW  1
+    11: (_C8, 10_000_000 * _C8),                # PIVX
+    12: (_C8 // 100, 10_000_000 * _C8),         # DASH 0.01
+    13: (_C8, 10_000_000 * _C8),                # FIRO
+    15: (_C8 // 100, 10_000_000 * _C8),         # LTC_MWEB 0.01
+    17: (_C8 // 1000, 10_000_000 * _C8),        # BCH  0.001
+    18: (_C8, 10_000_000 * _C8),                # DOGE
+    19: (_C8 // 200, 10 * _C8),                 # ETH  0.005 .. 10
+    20: (_C8, 15_000 * _C8),                    # USDT0_STABLE 1 .. 15000
+    21: (_C8, 15_000 * _C8),                    # USDC_ARC 1 .. 15000
+}
+
+
+def offer_reject_reason(o: dict, now: int):
+    """Why a BasicSwap node would refuse this offer, or None if it is valid.
+
+    Works on the offer dicts the listener builds and on offers read back from
+    a previously published orderbook.json.
+    """
+    cf, ct = o.get("coin_from_id"), o.get("coin_to_id")
+    if type(cf) is not int or type(ct) is not int:
+        return "bad_coin_id"
+    if cf not in COIN_TICKERS or ct not in COIN_TICKERS:
+        return "unknown_coin"
+    if cf not in COIN_AMOUNT_LIMITS or ct not in COIN_AMOUNT_LIMITS:
+        return "unsupported_coin"
+    if cf == ct:
+        return "same_coin"
+    tv = o.get("time_valid")
+    if type(tv) is not int or not MIN_OFFER_VALID_S <= tv <= MAX_OFFER_VALID_S:
+        return "time_valid_out_of_range"
+    ts = o.get("timestamp")
+    if type(ts) is not int or ts <= 0 or ts > now + MAX_FUTURE_SKEW_S:
+        return "bad_timestamp"
+    af, at, mb = o.get("amount_from"), o.get("amount_to"), o.get("min_bid_amount", 0)
+    if type(af) is not int or type(at) is not int:
+        return "bad_amount"
+    lo, hi = COIN_AMOUNT_LIMITS[cf]
+    if not lo <= af <= hi:
+        return "amount_from_out_of_range"
+    lo, hi = COIN_AMOUNT_LIMITS[ct]
+    if not lo <= at <= hi:
+        return "amount_to_out_of_range"
+    if type(mb) is int and af < mb:
+        return "amount_below_min_bid"
+    return None
+
+
+def human_rate(amount_from: int, amount_to: int, coin_from: int, coin_to: int) -> float:
+    """Price of one whole coin_from in whole coin_to."""
+    if not amount_from:
+        return 0.0
+    df = COIN_DECIMALS.get(coin_from, DEFAULT_DECIMALS)
+    dt = COIN_DECIMALS.get(coin_to, DEFAULT_DECIMALS)
+    return (amount_to / 10 ** dt) / (amount_from / 10 ** df)
+
 KNOWN_MESSAGE_NETS = ("smsg", "nostr", "simplex")
 
 # Published tickers are either a known coin or "?123" for an unknown integer id.
@@ -707,6 +785,73 @@ def write_json_atomic(path: str, obj) -> None:
     write_text_atomic(path, json.dumps(obj, indent=2))
 
 
+def offer_is_live(o: dict, now: int) -> bool:
+    return (o.get("timestamp", 0) + o.get("time_valid", 0)) > now
+
+
+# Repost matching (see BSXOfferListener.get_orderbook_dict). Size and rate may
+# drift this much between a maker's reposts.
+REPOST_TOLERANCE = 0.05
+# A repost may go out this long after the copy it replaces has expired.
+REPOST_GRACE_S = 5 * 60
+# Fields a maker's node fills from its own settings. Two offers from different
+# addresses that agree on all of these, on the exact size and on the rate are
+# the same AMM template, not two makers.
+REPOST_FINGERPRINT = (
+    "coin_from", "coin_to", "amount_from", "min_bid_amount", "time_valid",
+    "swap_type", "lock_type", "lock_value", "protocol_version",
+    "amount_negotiable", "rate_negotiable", "auto_accept_type", "message_nets",
+)
+
+
+def _near(a, b, tol: float = REPOST_TOLERANCE) -> bool:
+    a, b = a or 0, b or 0
+    if a == b:
+        return True
+    if not a or not b:
+        return False
+    return abs(a - b) / max(abs(a), abs(b)) <= tol
+
+
+def is_repost(old: dict, new: dict) -> bool:
+    """True when `new` replaces `old` (timing is checked by link_reposts)."""
+    if old.get("coin_from") != new.get("coin_from") or old.get("coin_to") != new.get("coin_to"):
+        return False
+    if not _near(old.get("rate"), new.get("rate")):
+        return False
+    addr = old.get("addr_from")
+    if addr and addr == new.get("addr_from"):
+        return _near(old.get("amount_from"), new.get("amount_from"))
+    return all(old.get(k) is not None and old.get(k) == new.get(k)
+               for k in REPOST_FINGERPRINT)
+
+
+def link_reposts(offers: list, now: int) -> set:
+    """Set "repost_of" on every offer that replaces an earlier one and return
+    the msg ids of live offers that a live later repost supersedes."""
+    by_pair = {}
+    for o in offers:
+        o.pop("repost_of", None)
+        by_pair.setdefault((o.get("coin_from"), o.get("coin_to")), []).append(o)
+    superseded = set()
+    for grp in by_pair.values():
+        grp.sort(key=lambda o: (o.get("timestamp", 0), o.get("msg_id", "")))
+        for i, new in enumerate(grp):
+            new_ts = new.get("timestamp", 0)
+            for old in reversed(grp[:i]):
+                old_ts = old.get("timestamp", 0)
+                if old_ts >= new_ts:
+                    continue
+                if new_ts > old_ts + old.get("time_valid", 0) + REPOST_GRACE_S:
+                    continue
+                if is_repost(old, new):
+                    new["repost_of"] = old.get("msg_id")
+                    if offer_is_live(old, now) and offer_is_live(new, now):
+                        superseded.add(old.get("msg_id"))
+                    break
+    return superseded
+
+
 def lookup_by_offer_id(mapping: dict, mid_hex: str):
     """Look up an offer-id-keyed dict trying both the canonical id and the
     byte-swapped legacy form (pre-fix scrapers stored the timestamp prefix in
@@ -751,7 +896,16 @@ class BSXOfferListener(P2PInterface):
                       "nostr_relays_ok": 0, "nostr_relays_failed": 0,
                       "nostr_events": 0, "nostr_offers": 0,
                       "simplex_ok": 0, "simplex_messages": 0,
-                      "simplex_offers": 0}
+                      "simplex_offers": 0,
+                      "relay_msgs_decrypted": 0,
+                      "offers_rejected": {}}
+        # msg ids of offers refused by offer_reject_reason, so an offer seen on
+        # several transports is counted once; unknown coin id -> offer count.
+        self.rejected_msg_ids = set()
+        self.unknown_coin_counts = {}
+        # Revoke ids received in this run (revoke_requests also holds the ones
+        # loaded from --state-file), for the orphan count.
+        self.run_revoke_ids = set()
         # SMSG callbacks run on the P2P thread; Nostr workers are extra threads.
         self._lock = threading.Lock()
         # Map of offer_msg_id -> count of bid messages observed for it.
@@ -890,9 +1044,10 @@ class BSXOfferListener(P2PInterface):
         try:
             result = smsg_decrypt(self.network_privkey, smsg_msg)
         except AssertionError:
+            # Relay envelopes are not SMSG network traffic; keep them out of
+            # not_for_us so msgs_decrypted + not_for_us matches msgs_received.
             with self._lock:
-                self.stats["not_for_us"] += 1
-                self.stats["decrypt_errors"] += 1
+                self.stats["relay_not_for_us"] = self.stats.get("relay_not_for_us", 0) + 1
             return False
         except Exception:
             with self._lock:
@@ -900,7 +1055,9 @@ class BSXOfferListener(P2PInterface):
                 self.stats["decrypt_errors"] += 1
             return False
         with self._lock:
-            self.stats["msgs_decrypted"] += 1
+            # Relay envelopes are not SMSG network traffic: keep them out of
+            # msgs_decrypted so it never exceeds msgs_received.
+            self.stats["relay_msgs_decrypted"] = self.stats.get("relay_msgs_decrypted", 0) + 1
             try:
                 return self._ingest_decrypted(result, msg_id, seen_on=seen_on)
             except Exception:
@@ -981,6 +1138,7 @@ class BSXOfferListener(P2PInterface):
                     self.revoke_requests[oid.hex()] = (
                         bytes(sig) if isinstance(sig, (bytes, bytearray)) else b""
                     )
+                    self.run_revoke_ids.add(oid.hex())
             except Exception:
                 pass
             return False
@@ -1004,6 +1162,16 @@ class BSXOfferListener(P2PInterface):
         amount_from = getattr(offer, "amount_from", 0)
         amount_to = getattr(offer, "amount_to", 0)
         min_bid = getattr(offer, "min_bid_amount", 0)
+        reason = offer_reject_reason({
+            "coin_from_id": coin_from, "coin_to_id": coin_to,
+            "amount_from": amount_from, "amount_to": amount_to,
+            "min_bid_amount": min_bid,
+            "time_valid": getattr(offer, "time_valid", 0),
+            "timestamp": result.get("sent", 0),
+        }, int(time.time()))
+        if reason:
+            self._count_rejected(msg_id, reason, coin_from, coin_to)
+            return False
         proof_addr_raw = getattr(offer, "proof_address", b"")
         proof_addr = ""
         if isinstance(proof_addr_raw, (bytes, bytearray)) and proof_addr_raw:
@@ -1035,7 +1203,7 @@ class BSXOfferListener(P2PInterface):
             "rate_negotiable": bool(getattr(offer, "rate_negotiable", 0)),
             "auto_accept_type": getattr(offer, "auto_accept_type", 0),
             "time_valid": getattr(offer, "time_valid", 0),
-            "rate": amount_to / amount_from if amount_from > 0 else 0,
+            "rate": human_rate(amount_from, amount_to, coin_from, coin_to),
             "proof_address": proof_addr,
             "has_proof": False,
             "addr_from": result.get("addr_from", ""),
@@ -1064,6 +1232,22 @@ class BSXOfferListener(P2PInterface):
                  f"amt={format_amount(amount_from, coin_from)} "
                  f"id={msg_id[:16]}...")
         return True
+
+    def _count_rejected(self, msg_id: str, reason: str, coin_from=None, coin_to=None) -> None:
+        """Record an offer refused by offer_reject_reason once per msg id.
+        Callers hold self._lock (or run single-threaded, as merge does)."""
+        rejected = self.__dict__.setdefault("rejected_msg_ids", set())
+        if msg_id in rejected:
+            return
+        rejected.add(msg_id)
+        counts = self.stats.setdefault("offers_rejected", {})
+        counts[reason] = counts.get(reason, 0) + 1
+        if reason == "unknown_coin":
+            unknown = self.__dict__.setdefault("unknown_coin_counts", {})
+            for cid in (coin_from, coin_to):
+                if type(cid) is int and cid not in COIN_TICKERS:
+                    unknown[cid] = unknown.get(cid, 0) + 1
+        log.info(f"  reject offer {msg_id[:16]}: {reason}")
 
     def get_orderbook_dict(self, anonymize_makers: bool = False,
                            drop_expired: bool = False) -> dict:
@@ -1136,70 +1320,51 @@ class BSXOfferListener(P2PInterface):
                 # without publishing the full identifier.
                 o2["addr_from"] = (a[:4] + "…" + a[-4:]) if len(a) > 9 else a
             offers.append(o2)
-        # Collapse maker reposts. BasicSwap clients re-broadcast their offers every
-        # few minutes (new SMSG id each time, often slightly repriced) and revoke
-        # the superseded copy. When the revoke is missed (short scrape window, CI
-        # outage) several live copies of the same offer coexist in the book. A live
-        # offer from the same maker on the same directed pair whose size AND rate
-        # are within REPOST_TOLERANCE of a newer copy is a supersession, not extra
-        # liquidity — keep only the newest. Genuine ladders (materially different
-        # size or rate) and expired offers are left alone (UI filters expired).
-        REPOST_TOLERANCE = 0.05
-
-        def _near(a, b):
-            a, b = a or 0, b or 0
-            if a == b:
-                return True
-            if not a or not b:
-                return False
-            return abs(a - b) / max(abs(a), abs(b)) <= REPOST_TOLERANCE
-
-        def _is_live(o):
-            return (o.get("timestamp", 0) + o.get("time_valid", 0)) > now
-
-        groups = {}
-        for o2 in offers:
-            if not o2.get("addr_from") or not _is_live(o2):
-                continue
-            key = (o2["addr_from"], o2.get("coin_from"), o2.get("coin_to"))
-            groups.setdefault(key, []).append(o2)
-        superseded_ids = set()
-        for grp in groups.values():
-            if len(grp) < 2:
-                continue
-            grp.sort(key=lambda o: o.get("timestamp", 0), reverse=True)
-            kept = []
-            for o2 in grp:
-                if any(_near(o2.get("amount_from"), k.get("amount_from"))
-                       and _near(o2.get("rate"), k.get("rate")) for k in kept):
-                    superseded_ids.add(o2.get("msg_id"))
-                else:
-                    kept.append(o2)
+        # Link maker reposts. BasicSwap's AMM (scripts/createoffers.py) keeps one
+        # live offer per template: it posts a replacement every few minutes,
+        # often slightly repriced, and revokes the copy it replaces. Every post
+        # has a new SMSG id and, with the AMM's "auto" address mode, a new
+        # addr_from too. When the revoke is missed (short scrape window, CI
+        # outage) two or three live copies of the same offer coexist and the
+        # book double counts it. See link_reposts for the matching rules. Live
+        # offers that have a later repost are dropped from the book; the rest
+        # keep "repost_of" so the new-offer count can skip them.
+        superseded_ids = link_reposts(offers, now)
         if superseded_ids:
             offers = [o for o in offers if o.get("msg_id") not in superseded_ids]
         self.stats["reposts_collapsed"] = len(superseded_ids)
-        unique_makers = len({o.get("addr_from", "") for o in offers if o.get("addr_from")})
+
+        live = [o for o in offers if offer_is_live(o, now)]
+        live_addresses = len({o.get("addr_from", "") for o in live if o.get("addr_from")})
         unique_pairs = len({
             tuple(sorted([o.get("coin_from", ""), o.get("coin_to", "")]))
-            for o in offers if o.get("coin_from") and o.get("coin_to")
+            for o in live if o.get("coin_from") and o.get("coin_to")
         })
-        active = sum(1 for o in offers if (o.get("timestamp", 0) + o.get("time_valid", 0)) > now)
+        new_24h = sum(1 for o in offers
+                      if o.get("timestamp", 0) >= now - 86400 and not o.get("repost_of"))
         # Record how many offers were suppressed so /health and the UI can show coverage.
         self.stats["revoked_offers_dropped"] = revoked_dropped
         self.stats["revokes_invalid_sig"] = revokes_invalid_sig
-        # Revoke audit: matched = revokes that found their offer in this book;
-        # orphan = revokes whose offer we never had (already expired / aged out of
-        # the SMSG buckets before this run) - the usual reason "revokes seen" is
-        # high while "offers dropped" stays 0.
-        self.stats["revokes_matched_offer"] = len(matched_revoke_ids)
-        self.stats["revokes_orphan"] = max(0, len(revoke_requests) - len(matched_revoke_ids))
+        # Revoke audit for revokes received in this run: matched = found their
+        # offer in this book; orphan = their offer was never seen (already
+        # expired or aged out of the SMSG buckets). Revokes loaded from the
+        # state file are reported separately as revokes_persisted.
+        run_revokes = getattr(self, "run_revoke_ids", None)
+        if run_revokes is None:
+            run_revokes = set(revoke_requests)
+        self.stats["revokes_matched_offer"] = len(matched_revoke_ids & run_revokes)
+        self.stats["revokes_orphan"] = len(run_revokes - matched_revoke_ids)
+        self.stats["revokes_persisted"] = len(revoke_requests)
         return {
             "timestamp": now,
             "updated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(now)),
             "num_offers": len(offers),
-            "active_offers": active,
-            "unique_makers": unique_makers,
+            "active_offers": len(live),
+            # BasicSwap gives each offer its own SMSG address by default, so this
+            # counts addresses, not makers.
+            "live_addresses": live_addresses,
             "unique_pairs": unique_pairs,
+            "new_offers_24h": new_24h,
             "last_bsx_msg_ts": self.last_bsx_msg_ts,
             "stats": self.stats,
             "offers": offers,
@@ -1266,21 +1431,77 @@ def clean_history_snapshots(history_dir: str, revoke_requests: dict, live_offers
             if (o.get("timestamp", 0) + o.get("time_valid", 0)) > snap_ts)
         with open(path, "w") as f:
             json.dump(snap, f, indent=2)
-        pair_counts = {}
-        for o in kept:
-            cf, ct = o.get("coin_from"), o.get("coin_to")
-            if cf and ct:
-                key = "/".join(sorted([cf, ct]))
-                pair_counts[key] = pair_counts.get(key, 0) + 1
         entry["num_offers"] = snap["num_offers"]
         entry["active_offers"] = snap["active_offers"]
-        entry["pair_counts"] = pair_counts
+        if "live_pair_counts" in entry:
+            entry.update(manifest_book_fields(snap))
+        else:
+            pair_counts = {}
+            for o in kept:
+                cf, ct = o.get("coin_from"), o.get("coin_to")
+                if cf and ct:
+                    key = "/".join(sorted([cf, ct]))
+                    pair_counts[key] = pair_counts.get(key, 0) + 1
+            entry["pair_counts"] = pair_counts
         removed_total += removed
 
     if removed_total:
-        with open(manifest_path, "w") as f:
-            json.dump(manifest, f, indent=2)
+        write_text_atomic(manifest_path, json.dumps(manifest, separators=(",", ":")))
     return removed_total
+
+
+# Snapshot manifest retention. Every entry from the last MANIFEST_RECENT_S is
+# kept; older ones are thinned to one per MANIFEST_BUCKET_S back to
+# MANIFEST_SPAN_S, so "vs 24h" figures always have a snapshot near 24h ago
+# while the file stays small. Entries with schema >= MANIFEST_SCHEMA carry
+# live-only counts; older entries counted expired offers too and the UI
+# ignores them for comparisons.
+MANIFEST_SCHEMA = 2
+MANIFEST_RECENT_S = 2 * 3600
+MANIFEST_BUCKET_S = 15 * 60
+MANIFEST_SPAN_S = 30 * 3600
+
+
+def manifest_book_fields(book: dict) -> dict:
+    """Live-only aggregates of a published book for its manifest entry."""
+    ts = book.get("timestamp", 0)
+    live = [o for o in book.get("offers", []) if offer_is_live(o, ts)]
+    pair_counts, amounts = {}, {}
+    for o in live:
+        cf, ct = o.get("coin_from"), o.get("coin_to")
+        if not cf or not ct:
+            continue
+        key = "/".join(sorted([cf, ct]))
+        pair_counts[key] = pair_counts.get(key, 0) + 1
+        try:
+            amounts[cf] = amounts.get(cf, 0.0) + float(o.get("amount_from_str") or 0)
+        except (TypeError, ValueError):
+            pass
+    return {
+        "schema": MANIFEST_SCHEMA,
+        "active_offers": len(live),
+        "unique_pairs": len(pair_counts),
+        "new_offers_24h": int(book.get("new_offers_24h", 0) or 0),
+        "live_pair_counts": pair_counts,
+        # Whole coins offered per coin_from ticker, so the UI can value an old
+        # book at today's prices and compare like with like.
+        "live_amounts": {k: round(v, 8) for k, v in amounts.items()},
+    }
+
+
+def thin_manifest(entries: list, now: int) -> list:
+    out, seen_buckets = [], set()
+    for e in sorted(entries, key=lambda e: e.get("ts", 0)):
+        ts = e.get("ts", 0)
+        if ts < now - MANIFEST_SPAN_S:
+            continue
+        if ts < now - MANIFEST_RECENT_S:
+            bucket = ts // MANIFEST_BUCKET_S
+            if bucket in seen_buckets:
+                continue
+            seen_buckets.add(bucket)
+        out.append(e)
+    return out
 
 
 def prune_history_snapshots(history_dir: str, keep: int = HISTORY_KEEP) -> int:
@@ -1343,10 +1564,20 @@ def merge_previous_offers(listener, path: str) -> int:
         if not valid_ticker(o.get("coin_from")) or not valid_ticker(o.get("coin_to")):
             log.warning(f"merge-from skipped {mid[:16]}: coin ticker is not publishable")
             continue
+        # Books written before offer validation existed carry offers a
+        # BasicSwap node would refuse. Never carry those forward.
+        reason = offer_reject_reason(o, now)
+        if reason:
+            listener._count_rejected(mid, reason, o.get("coin_from_id"), o.get("coin_to_id"))
+            continue
         o = dict(o)
         apply_proof_policy(o)
         o.pop("bid_count", None)
         o.pop("highest_bid", None)
+        o.pop("repost_of", None)
+        # Older books stored the rate in integer units; republish it in whole coins.
+        o["rate"] = human_rate(o["amount_from"], o["amount_to"],
+                               o["coin_from_id"], o["coin_to_id"])
         listener.offers[mid] = o
         merged += 1
     if merged:
@@ -1564,6 +1795,9 @@ def main():
             listener.bid_counts = src.bid_counts
             listener.bids_per_offer = src.bids_per_offer
             listener.revoke_requests = src.revoke_requests
+            listener.rejected_msg_ids = src.rejected_msg_ids
+            listener.unknown_coin_counts = src.unknown_coin_counts
+            listener.run_revoke_ids = src.run_revoke_ids
             listener.stats = src.stats
             listener.last_bsx_msg_ts = src.last_bsx_msg_ts
             listener._lock = src._lock
@@ -1679,30 +1913,23 @@ def main():
                     manifest = json.load(f)
             except Exception:
                 manifest = {"snapshots": []}
-            # Per-pair offer counts (canonical pair = sorted ticker pair) so the
-            # UI can draw per-pair sparklines without fetching every snapshot file.
-            pair_counts = {}
-            for o in book_dict.get("offers", []):
-                cf, ct = o.get("coin_from"), o.get("coin_to")
-                if not cf or not ct:
-                    continue
-                key = "/".join(sorted([cf, ct]))
-                pair_counts[key] = pair_counts.get(key, 0) + 1
             snap_stats = book_dict.get("stats") or {}
             snap_duration = max(1, int(time.time()) - started_ts)
-            manifest.setdefault("snapshots", []).append({
+            entry = {
                 "file": snap_name, "ts": book_dict["timestamp"],
                 "num_offers": book_dict["num_offers"],
-                "active_offers": book_dict.get("active_offers", 0),
-                "pair_counts": pair_counts,
                 "msgs_received": snap_stats.get("msgs_received", 0),
                 "revokes_invalid_sig": snap_stats.get("revokes_invalid_sig", 0),
                 "parse_errors": snap_stats.get("parse_errors", 0),
                 "msg_rate_per_s": round(
                     snap_stats.get("msgs_received", 0) / snap_duration, 3),
-            })
-            manifest["snapshots"] = manifest["snapshots"][-HISTORY_KEEP:]
-            write_json_atomic(manifest_path, manifest)
+            }
+            # Live-only pair counts, amounts and totals so the UI can draw
+            # per-pair sparklines and 24h deltas without fetching snapshot files.
+            entry.update(manifest_book_fields(book_dict))
+            manifest.setdefault("snapshots", []).append(entry)
+            manifest["snapshots"] = thin_manifest(manifest["snapshots"], book_dict["timestamp"])
+            write_text_atomic(manifest_path, json.dumps(manifest, separators=(",", ":")))
             log.info(f"Wrote snapshot {snap_name} + updated manifest")
             pruned = prune_history_snapshots(args.history_dir, HISTORY_KEEP)
             if pruned:
@@ -1748,9 +1975,14 @@ def main():
                 "simplex_offers": listener.stats.get("simplex_offers", 0),
                 "ok": scrape_had_traffic(listener.stats),
             }
-            unknown_ids, unknown_offers = unknown_coin_report(book_dict.get("offers"))
-            health["unknown_coin_ids"] = unknown_ids
-            health["unknown_coin_offers"] = unknown_offers
+            # Offers on unknown coins are refused (as BasicSwap does) and never
+            # reach the book; report them from the listener instead.
+            unknown = getattr(listener, "unknown_coin_counts", {}) or {}
+            health["unknown_coin_ids"] = sorted(unknown)
+            health["unknown_coin_offers"] = sum(unknown.values())
+            health["offers_rejected"] = dict(listener.stats.get("offers_rejected") or {})
+            health["reposts_collapsed"] = listener.stats.get("reposts_collapsed", 0)
+            health["relay_msgs_decrypted"] = listener.stats.get("relay_msgs_decrypted", 0)
             write_json_atomic(args.health_file, health)
         except Exception as e:
             log.warning(f"health-file write failed: {e}")

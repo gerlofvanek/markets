@@ -197,7 +197,7 @@ function renderMarketSection(ops, summary) {
   const lines = [
     kv('live offers', intFmt(m.active_offers)),
     kv('listed', intFmt(m.num_offers)),
-    kv('makers', intFmt(m.unique_makers)),
+    kv('addresses', intFmt(m.live_addresses)),
     kv('pairs', intFmt(m.unique_pairs)),
     kv('liquidity', liq != null ? fiatCompact(liq) : '—'),
     kv('BSX msgs', intFmt(ops?.bsx_messages)),
