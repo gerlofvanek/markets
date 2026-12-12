@@ -74,7 +74,16 @@ def test_fetch_prices_llama_without_key(monkeypatch):
         }
     }
 
+    seen = []
+
     def fake_urlopen(req, timeout=15):
+        seen.append(req.full_url)
+        if "api.coingecko.com" in req.full_url:
+            # Only the coins DefiLlama did not price are asked of CoinGecko.
+            assert req.get_header("X-cg-demo-api-key") is None
+            asked = req.full_url.split("ids=")[1].split("&")[0].split(",")
+            assert "bitcoin" not in asked and "monero" not in asked and "wownero" in asked
+            return io.BytesIO(json.dumps({"wownero": {"usd": 0.04}, "bitcoin": {"usd": 1}}).encode())
         assert "coins.llama.fi/prices/current/" in req.full_url
         assert "coingecko:bitcoin" in req.full_url
         return io.BytesIO(json.dumps(payload).encode())
@@ -83,6 +92,21 @@ def test_fetch_prices_llama_without_key(monkeypatch):
     prices = plain_stats.fetch_prices()
     assert prices["bitcoin"] == 100.5
     assert prices["monero"] == 2.0
+    assert prices["wownero"] == 0.04
+    assert len(seen) == 2
+
+
+def test_fetch_prices_survives_keyless_coingecko_refusal(monkeypatch):
+    monkeypatch.delenv("COINGECKO_DEMO_API_KEY", raising=False)
+
+    def fake_urlopen(req, timeout=15):
+        if "api.coingecko.com" in req.full_url:
+            raise plain_stats.urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", None, None)
+        return io.BytesIO(json.dumps({"coins": {"coingecko:bitcoin": {"price": 7}}}).encode())
+
+    monkeypatch.setattr(plain_stats.urllib.request, "urlopen", fake_urlopen)
+    prices = plain_stats.fetch_prices()
+    assert prices == {"bitcoin": 7.0}
 
 
 def test_fetch_prices_demo_key_then_fills_gaps(monkeypatch):

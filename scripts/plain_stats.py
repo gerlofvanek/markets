@@ -133,10 +133,12 @@ def _prices_from_llama(data: Any) -> dict[str, float]:
 def fetch_prices() -> dict[str, float]:
     """USD prices keyed by CoinGecko id.
 
-    CoinGecko's keyless /simple/price endpoint is blocked. A demo key
-    (COINGECKO_DEMO_API_KEY, sent as x-cg-demo-api-key) still works.
-    Missing coins are filled from DefiLlama, which prices the same ids
-    without a key. Wownero is not on that feed.
+    A CoinGecko demo key (COINGECKO_DEMO_API_KEY, sent as
+    x-cg-demo-api-key) is used when set. Missing coins are filled from
+    DefiLlama, which prices the same ids without a key. Wownero and Namecoin
+    are not on that feed, so whatever is still missing is then asked of
+    CoinGecko's keyless endpoint. That one often refuses requests from shared
+    CI addresses, which is why the demo key is the reliable way to price them.
     """
     ids = sorted(set(COIN_GECKO_IDS.values()))
     prices: dict[str, float] = {}
@@ -163,6 +165,18 @@ def fetch_prices() -> dict[str, float]:
             llama = {}
         for cid, px in llama.items():
             prices.setdefault(cid, px)
+    missing = [cid for cid in ids if cid not in prices]
+    if missing and not key:
+        try:
+            keyless = _prices_from_coingecko(_http_json(
+                "https://api.coingecko.com/api/v3/simple/price?ids="
+                + ",".join(missing) + "&vs_currencies=usd"
+            ))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError):
+            keyless = {}
+        for cid, px in keyless.items():
+            if cid in missing:
+                prices[cid] = px
     return prices
 
 

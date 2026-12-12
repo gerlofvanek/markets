@@ -5,9 +5,9 @@
      orderbook.json         — current snapshot written by scraper.py
      health.json            — last-run telemetry
      snapshots/manifest.json — recent historical snapshots for 24h deltas
-     DefiLlama coins API — USD reference price and history, keyed by CoinGecko id
-     (CoinGecko keyless /simple/price is blocked; set COINGECKO_DEMO_API_KEY
-     on the scraper to use CoinGecko's demo key header instead)
+     plain/summary.json     — USD prices the scraper used (usd_prices)
+     DefiLlama coins API — USD prices the scraper did not have, and price
+     history, keyed by CoinGecko id
    ============================================================================ */
 
 const COIN_GECKO_IDS = {
@@ -76,6 +76,7 @@ const PRICE_CACHE_KEY     = 'bsx-mkts-prices-v1';
 const PRICE_CACHE_TTL_MS  = REFRESH_INTERVAL_MS;
 const HIST_CACHE_KEY      = 'bsx-mkts-hist-v1'; // USD price-history cache
 const LLAMA_PRICES_URL    = 'https://coins.llama.fi/prices/current/';
+const SCRAPER_PRICES_MAX_AGE_S = 30*60;      // older scraper prices give way to DefiLlama
 const HIST_WINDOWS = {
   '1':  { sec: 86400, span: 24, period: '1h' },
   '7':  { sec: 7 * 86400, span: 42, period: '4h' },
@@ -724,9 +725,15 @@ function renderTickers(){
     return;
   }
   wrap.innerHTML = list.map((t,i)=>{
-    const { bids, asks } = getBidsAsks(t.base, t.quote);
+    const { bids, asks, off } = getBidsAsks(t.base, t.quote);
     const sprd = spreadPct(bids, asks);
     const sp = spreadClass(sprd);
+    const spreadText = sprd==null
+      ? (off.length ? 'off-market only' : 'one-sided')
+      : sp.word+' '+sprd.toFixed(2)+'%';
+    const spreadTip = sprd==null && off.length
+      ? ' title="Every offer on the missing side is priced more than 50% from the market."'
+      : '';
     const bUsd = coinUsd(t.base);
     const series = pairSparklineSeries(pairKey(t.base, t.quote));
     const up = series.length>=2 ? series[series.length-1] >= series[0] : true;
@@ -743,7 +750,7 @@ function renderTickers(){
       <div class="flex items-end justify-between gap-3 mt-2">
         <div>
           <div class="text-lg font-bold tabular">${bUsd ? f.fiat(bUsd) : '—'}</div>
-          <div class="text-xs"><span class="${sp.cls}">${sprd==null?'spread n/a':sp.word+' '+sprd.toFixed(2)+'%'}</span></div>
+          <div class="text-xs"><span class="${sprd==null?'text-slate-400':sp.cls}"${spreadTip}>${spreadText}</span></div>
           <a href="plain/?pair=${encodeURIComponent(t.base+'-'+t.quote)}" class="text-[10px] text-brand hover:underline mt-1 inline-block" onclick="event.stopPropagation()">plain →</a>
         </div>
         <div class="w-24 h-10"><canvas id="spark${i}"></canvas></div>
@@ -819,6 +826,8 @@ function selectPair(base, quote, opts){
     if(sprd !== null){
       const s = spreadClass(sprd);
       spreadEl.innerHTML = `<span class="${s.cls}">${s.word} · ${sprd.toFixed(2)}%</span>`;
+    } else if(off.length){
+      spreadEl.innerHTML = '<span class="text-slate-400" title="Every offer on the missing side is priced more than 50% from the market.">off-market only</span>';
     } else {
       spreadEl.innerHTML = '<span class="text-slate-400">one-sided</span>';
     }
@@ -1239,19 +1248,42 @@ function loadCachedPrices(){
 function saveCachedPrices(){
   try{ localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify({ts:Date.now(), usd:latestPrices})); } catch(e){}
 }
+// Prices come from the scraper first: it publishes the USD prices it used in
+// plain/summary.json, including coins DefiLlama does not list (Wownero,
+// Namecoin). DefiLlama is asked only for coins still missing.
 async function fetchPrices(){
+  const ids = [...new Set(Object.values(COIN_GECKO_IDS))];
+  const fresh = {};
   try{
-    const ids = [...new Set(Object.values(COIN_GECKO_IDS))];
-    const r = await fetch(LLAMA_PRICES_URL + ids.map(id => 'coingecko:'+id).join(','));
-    if(!r.ok){ console.warn('Price fetch:', r.status); return; }
-    const d = await r.json();
-    const bag = (d && d.coins) || {};
-    for(const [key, val] of Object.entries(bag)){
-      const id = key.includes(':') ? key.split(':').slice(1).join(':') : key;
-      if(val && val.price) latestPrices[id] = val.price;
+    const r = await fetch('plain/summary.json?'+Date.now());
+    if(r.ok){
+      const s = await r.json();
+      const age = Math.floor(Date.now()/1000) - (s.timestamp || 0);
+      if(age >= 0 && age <= SCRAPER_PRICES_MAX_AGE_S){
+        for(const [ticker, usd] of Object.entries(s.usd_prices || {})){
+          const id = COIN_GECKO_IDS[ticker];
+          if(id && usd > 0) fresh[id] = usd;
+        }
+      }
     }
+  } catch(e){ /* fall through to DefiLlama */ }
+  const missing = ids.filter(id => !fresh[id]);
+  if(missing.length){
+    try{
+      const r = await fetch(LLAMA_PRICES_URL + missing.map(id => 'coingecko:'+id).join(','));
+      if(r.ok){
+        const d = await r.json();
+        for(const [key, val] of Object.entries((d && d.coins) || {})){
+          const id = key.includes(':') ? key.split(':').slice(1).join(':') : key;
+          if(val && val.price) fresh[id] = val.price;
+        }
+      } else console.warn('Price fetch:', r.status);
+    } catch(e){ console.warn('Price fetch failed:', e); }
+  }
+  if(Object.keys(fresh).length){
+    Object.assign(latestPrices, fresh);
     saveCachedPrices();
-  } catch(e){ console.warn('Price fetch failed:', e); }
+  }
 }
 async function fetchSnapshotManifest(){
   try{
