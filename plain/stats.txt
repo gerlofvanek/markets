@@ -1,18 +1,18 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-13 22:01:38 UTC
+2026-12-13 22:06:08 UTC
 
 =============================================
 
 Now
 
-listed size       $358K  (+42.7% vs 24h ago)
-live offers       120  (+71 vs 24h ago)
+listed size       $755K  (+200.6% vs 24h ago)
+live offers       168  (+119 vs 24h ago)
 active pairs      20  (-1 vs 24h ago)
-new offers · 24h  145  (+19 vs 24h ago)
-snapshot age      1s
-live seen on      SMSG 74 · Nostr 56 · SimpleX 0
+new offers · 24h  190  (+64 vs 24h ago)
+snapshot age      0s
+live seen on      SMSG 115 · Nostr 96 · SimpleX 0
 
 =============================================
 
@@ -20,18 +20,18 @@ Top pairs
 
  #  Pair                Liq    %  Bar               Spread   N  Δ24h  Trend   
 --  ----------------  -----  ---  ------------  ----------  --  ----  --------
- 1  BTC/XMR           $154K  43%  ############   fair 1.6%  30   +17  ▇▅▅▂··▅▆
- 2  LTC/XMR           $114K  32%  #########     tight 0.6%  23   +13  ▇·▅▂▂▂▂·
- 3  ETH/XMR            $46K  13%  ####           fair 2.6%  20   +19  ··▂▂▇▇▇▇
- 4  BTC/LTC            $11K   3%  #             wide 10.7%   6    +5  ▇▆▅▄▄▄▁·
- 5  USDC_ARC/XMR       $11K   3%  #                      —   2    -2  ▇▃▁▁▁··▁
- 6  BTC/WOW           $7.2K   2%  #                      —   9    +8  ········
- 7  LTC/WOW           $5.7K   2%                         —   8    +6  ········
- 8  USDT0_STABLE/XMR  $3.5K   1%                         —   1     0  ▇▇▇····▇
- 9  BCH/LTC           $1.9K   1%                 fair 2.7%   3    +1  ········
-10  ETH/LTC           $1.6K   0%                 fair 2.5%   3    +2  ▇▇▇▄▄▄▄·
+ 1  BTC/XMR           $339K  45%  ############   fair 2.6%  47   +34  ▁▁···▁▁▇
+ 2  LTC/XMR           $241K  32%  #########     tight 0.4%  39   +29  ·······▇
+ 3  ETH/XMR           $102K  13%  ####           fair 2.6%  34   +33  ···▁▁▁▁▇
+ 4  USDC_ARC/XMR       $27K   4%  #              wide 4.3%   4     0  ▅▂▂▂··▂▇
+ 5  BTC/LTC            $21K   3%  #              wide 9.2%   3    +2  ▇▆▅▅▅▃▃·
+ 6  BTC/WOW           $7.2K   1%                         —   9    +8  ········
+ 7  LTC/WOW           $5.7K   1%                         —   8    +6  ········
+ 8  USDT0_STABLE/XMR  $3.5K   0%                         —   1     0  ▇▇····▇▇
+ 9  BCH/ETH           $3.2K   0%                 fair 2.3%   4    +3  ·······▇
+10  BCH/LTC           $1.9K   0%                 fair 2.0%   4    +2  ·······▇
 
-$355K shown · $358K total · top 10 pairs
+$751K shown · $755K total · top 10 pairs
 
 =============================================
 
@@ -40,22 +40,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
-146|   ####     
-106| ###########
- 65|############
+168|           #
+134| #####     #
+ 99|############
 
 total offers
-355| ####       
-327|#######   ##
-299|############
+399|           #
+345|#####      #
+291|############
 
 active pairs
- 23|  #####     
- 20| ########  #
- 18|############
+ 23| #####      
+ 21| #######    
+ 19|############
    +------------
-    21:06  22:01 UTC
-now 120 live · 321 total · 20 pairs
+    21:11  22:06 UTC
+now 168 live · 399 total · 20 pairs
 
 =============================================
 
@@ -63,39 +63,39 @@ Liquidity by coin
 
 Coin        Liq  Bar         
 --------  -----  ------------
-XMR       $310K  ############
-BTC        $14K  #           
-LTC        $14K  #           
+XMR       $691K  ############
+BTC        $27K              
+LTC        $13K              
 USDC_ARC   $12K              
-ETH       $4.5K              
+ETH       $7.5K              
 WOW       $4.1K              
-BCH        $947              
-DOGE       $191              
+BCH        $946              
+DOGE        $95              
 
 =============================================
 
 Offer freshness
 
-<1h  97
+<1h  146
 1–6h  7
-6–24h  16
+6–24h  15
 >24h  0
-<6h left  99
+<6h left  147
 
 =============================================
 
 New offers · 24h
 
-Pair     New
--------  ---
-BTC/XMR  +17
-BTC/WOW   +8
-LTC/XMR   +8
-ETH/XMR   +7
-LTC/WOW   +7
-BTC/LTC   +6
-BCH/XMR   +5
-ETH/LTC   +3
+Pair          New
+------------  ---
+BTC/XMR       +33
+LTC/XMR       +23
+ETH/XMR       +20
+BTC/WOW        +8
+LTC/WOW        +7
+BCH/XMR        +5
+BCH/LTC        +4
+USDC_ARC/XMR   +4
 
 =============================================
 
@@ -104,34 +104,37 @@ Top addresses
 BasicSwap uses a new address for each offer unless the maker sets a
 fixed one, so one maker can fill several rows here.
 
-Address    Offers   Liq  Pairs
----------  ------  ----  -----
-PjPd…SGU8       1  $35K      1
-Pp98…ruzd       1  $35K      1
-PaCr…1bqv       1  $32K      1
-PsJu…7soi       1  $32K      1
-PYVf…YC1d       1  $18K      1
-PieF…HQ2F       1  $18K      1
-Por5…J6Cz       1  $16K      1
-Pnxf…mpXW       1  $16K      1
+Address    Offers    Liq  Pairs
+---------  ------  -----  -----
+PnL9…feN7       5  $144K      4
+PoY2…hpYP       1   $35K      1
+PaCD…Zy42       1   $35K      1
+PjPd…SGU8       1   $35K      1
+Pp98…ruzd       1   $35K      1
+PuHE…aZLp       1   $32K      1
+PZgB…xMxk       1   $32K      1
+PaCr…1bqv       1   $32K      1
 
 =============================================
 
 Since last snapshot
 
-since previous snapshot (20261213T215605Z.json)
-live offers  -4  (124 → 120)
-total offers +2  (319 → 321)
-pairs gained  USDT0_STABLE/XMR
+since previous snapshot (20261213T220139Z.json)
+live offers  +54  (114 → 168)
+total offers +84  (315 → 399)
+pairs gained  BTC/ETH
+pairs lost    DOGE/LTC
 
 pair offer churn (top)
-  BTC/DOGE     -4  (5 → 1)
-  BTC/XMR      +1  (29 → 30)
-  BTC/LTC      -1  (7 → 6)
-  LTC/XMR      -1  (24 → 23)
-  ETH/LTC      -1  (4 → 3)
-  USDC_ARC/XMR +1  (1 → 2)
+  BTC/XMR      +22  (25 → 47)
+  LTC/XMR      +17  (22 → 39)
+  ETH/XMR      +14  (20 → 34)
+  BTC/LTC      -3  (6 → 3)
+  BCH/ETH      +3  (1 → 4)
+  ETH/LTC      -2  (3 → 1)
+  USDC_ARC/XMR +2  (2 → 4)
+  BCH/LTC      +1  (3 → 4)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-13 22:01:38 UTC
+market data last fetched at: 2026-12-13 22:06:08 UTC
 plain view: /plain/ · full view: /
