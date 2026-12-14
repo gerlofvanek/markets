@@ -1,18 +1,18 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-14 12:11:14 UTC
+2026-12-14 12:16:14 UTC
 
 =============================================
 
 Now
 
-listed size       $780K  (+22.8% vs 24h ago)
-live offers       155  (+59 vs 24h ago)
-active pairs      17  (-3 vs 24h ago)
-new offers · 24h  196  (+14 vs 24h ago)
+listed size       $910K  (+43.4% vs 24h ago)
+live offers       168  (+72 vs 24h ago)
+active pairs      19  (-1 vs 24h ago)
+new offers · 24h  202  (+20 vs 24h ago)
 snapshot age      1s
-live seen on      SMSG 136 · Nostr 95 · SimpleX 0
+live seen on      SMSG 165 · Nostr 101 · SimpleX 0
 
 =============================================
 
@@ -20,18 +20,18 @@ Top pairs
 
  #  Pair            Liq    %  Bar              Spread   N  Δ24h  Trend   
 --  ------------  -----  ---  ------------  ---------  --  ----  --------
- 1  BTC/XMR       $366K  47%  ############  fair 2.3%  46   +15  ·▂··▃▄▆▇
- 2  LTC/XMR       $256K  33%  ########      fair 1.4%  41   +30  ▂····▁▅▇
- 3  ETH/XMR        $88K  11%  ###                   —  22    +8  ▁·▂▇▇▅▆▅
- 4  USDC_ARC/XMR   $30K   4%  #             wide 3.8%   5     0  ▇▄▇▆▄·▂▄
- 5  BTC/LTC        $22K   3%  #             fair 2.5%   7    +4  ·▇▇▄▆▂▄▄
+ 1  BTC/XMR       $465K  51%  ############  fair 2.1%  47   +16  ▂··▃▄▅▆▇
+ 2  LTC/XMR       $258K  28%  #######       fair 1.4%  43   +32  ·····▄▅▇
+ 3  ETH/XMR       $108K  12%  ###                   —  26   +12  ·▂▇▇▄▅▄▇
+ 4  USDC_ARC/XMR   $32K   3%  #             wide 3.8%   6    +1  ▄▇▆▄·▂▄▆
+ 5  BTC/LTC        $24K   3%  #             fair 2.5%   8    +5  ▇▇▂▅·▂▂▅
  6  BTC/WOW       $7.1K   1%                        —   9    +2  ········
  7  LTC/WOW       $5.8K   1%                        —   9    +1  ········
- 8  BTC/DOGE      $2.0K   0%                        —   3    +3  ▂▂▂▂▂▂·▇
- 9  BCH/USDC_ARC   $673   0%                fair 2.9%   2     0  ·▇▇▇▇▇▇▇
-10  LTC/USDC_ARC   $488   0%                        —   1    -1  ▇▇▇▇····
+ 8  BTC/ETH       $4.7K   1%                        —   1     0  ▇▇▇▇···▇
+ 9  BTC/DOGE      $2.0K   0%                        —   3    +3  ▂▂▂▂▂·▇▇
+10  LTC/USDC_ARC  $1.8K   0%                        —   2     0  ▇▇▇····▇
 
-$778K shown · $780K total · top 10 pairs
+$908K shown · $910K total · top 10 pairs
 
 =============================================
 
@@ -40,22 +40,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
-155|          ##
-132|   #########
-109|############
+168|           #
+138|    ########
+108|############
 
 total offers
-445|     ##     
-427|   ###### ##
-409|############
+443|    #      #
+426|  ###### ###
+408|############
 
 active pairs
- 22|## #####    
- 19|#########   
+ 22|# #####     
+ 19|########   #
  16|############
    +------------
-    11:16  12:11 UTC
-now 155 live · 432 total · 17 pairs
+    11:21  12:16 UTC
+now 168 live · 443 total · 19 pairs
 
 =============================================
 
@@ -63,10 +63,10 @@ Liquidity by coin
 
 Coin        Liq  Bar         
 --------  -----  ------------
-XMR       $712K  ############
-BTC        $33K  #           
-LTC        $17K              
-USDC_ARC   $11K              
+XMR       $836K  ############
+BTC        $35K              
+LTC        $20K              
+USDC_ARC   $14K              
 WOW       $4.3K              
 BCH       $1.1K              
 DOGE        $94              
@@ -75,11 +75,11 @@ DOGE        $94
 
 Offer freshness
 
-<1h  130
-1–6h  7
+<1h  142
+1–6h  8
 6–24h  11
 >24h  7
-<6h left  136
+<6h left  149
 
 =============================================
 
@@ -87,14 +87,14 @@ New offers · 24h
 
 Pair      New
 --------  ---
-BTC/XMR   +31
-LTC/XMR   +20
-ETH/XMR   +15
+BTC/XMR   +27
+LTC/XMR   +19
+ETH/XMR   +16
 BTC/LTC    +5
 BTC/WOW    +3
 LTC/WOW    +3
+BCH/XMR    +3
 BTC/DOGE   +3
-BCH/LTC    +2
 
 =============================================
 
@@ -106,29 +106,32 @@ fixed one, so one maker can fill several rows here.
 Address    Offers    Liq  Pairs
 ---------  ------  -----  -----
 PnL9…feN7       9  $162K      5
+Pv1o…fBLw       1  $104K      1
 PimC…8qYo       1   $35K      1
-PvLm…KDqZ       1   $35K      1
-PXxB…1LCv       1   $35K      1
 Pkn7…qBvx       1   $35K      1
+PXxB…1LCv       1   $35K      1
+PaXr…egmi       1   $35K      1
 Pasc…HJXz       1   $31K      1
-Pcud…HxRq       1   $31K      1
 PtmN…jvaT       1   $31K      1
 
 =============================================
 
 Since last snapshot
 
-since previous snapshot (20261214T120604Z.json)
-live offers  +10  (145 → 155)
-total offers +9  (423 → 432)
-pairs gained  BTC/DOGE
+since previous snapshot (20261214T121115Z.json)
+live offers  +18  (150 → 168)
+total offers +16  (427 → 443)
+pairs gained  BTC/ETH, PART/USDC_ARC
 
 pair offer churn (top)
-  LTC/XMR      +4  (37 → 41)
-  BTC/XMR      +3  (43 → 46)
-  USDC_ARC/XMR +1  (4 → 5)
-  ETH/XMR      -1  (23 → 22)
+  LTC/XMR      +5  (38 → 43)
+  ETH/XMR      +4  (22 → 26)
+  BTC/XMR      +3  (44 → 47)
+  BCH/XMR      +1  (2 → 3)
+  LTC/USDC_ARC +1  (1 → 2)
+  USDC_ARC/XMR +1  (5 → 6)
+  BTC/LTC      +1  (7 → 8)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-14 12:11:14 UTC
+market data last fetched at: 2026-12-14 12:16:14 UTC
 plain view: /plain/ · full view: /
