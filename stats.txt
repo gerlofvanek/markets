@@ -1,18 +1,18 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-25 05:15:06 UTC
+2026-12-25 05:17:03 UTC
 
 =============================================
 
 Now
 
-listed size       $980K  (+80.0% vs 24h ago)
-live offers       170  (+91 vs 24h ago)
+listed size       $970K  (+77.9% vs 24h ago)
+live offers       165  (+86 vs 24h ago)
 active pairs      23  (+8 vs 24h ago)
-new offers · 24h  179  (+6 vs 24h ago)
-snapshot age      1s
-live seen on      SMSG 160 · Nostr 160 · SimpleX 0
+new offers · 24h  129  (-44 vs 24h ago)
+snapshot age      2s
+live seen on      SMSG 5 · Nostr 160 · SimpleX 0
 
 =============================================
 
@@ -20,18 +20,18 @@ Top pairs
 
  #  Pair            Liq    %  Bar               Spread   N  Δ24h  Trend   
 --  ------------  -----  ---  ------------  ----------  --  ----  --------
- 1  BTC/XMR       $686K  70%  ############   fair 1.3%  44   +21  ··▃▂▃▅▇▇
- 2  LTC/XMR        $99K  10%  ##             fair 2.6%  23    +6  ▁·▇▇▇▇▆▇
- 3  ETH/XMR        $72K   7%  #              fair 2.3%  20    +3  ··▆▆▆▇▇▆
- 4  USDC_ARC/XMR   $35K   4%  #              wide 3.1%  12    +5  ▇▇▄▇··▇▇
- 5  BTC/LTC        $27K   3%                 fair 2.0%  10    +8  ·▁▁▂▃▇▇▇
- 6  BCH/ETH        $11K   1%                 fair 2.1%   5    +4  ▇▇▇▇▇·▇▇
- 7  ETH/LTC        $11K   1%                         —   3    +2  ····▇▇▇▇
- 8  BTC/ETH        $10K   1%                 fair 2.8%   4    +4  ·▂▅▇▇▇▇▇
+ 1  BTC/XMR       $681K  70%  ############  wide 10.5%  43   +20  ·▃▂▃▅▇▇▇
+ 2  ETH/XMR        $87K   9%  ##             fair 2.3%  21    +4  ·▆▆▆▇▇▆▇
+ 3  LTC/XMR        $80K   8%  #              fair 2.7%  22    +5  ·▇▇▇▇▆▇▆
+ 4  USDC_ARC/XMR   $35K   4%  #              wide 3.1%  12    +5  ▇▄▇··▇▇▇
+ 5  BTC/LTC        $27K   3%                 fair 2.0%  10    +8  ··▁▂▇▇▇▇
+ 6  BCH/ETH        $11K   1%                 fair 2.1%   5    +4  ▄▄▄▄·▄▄▇
+ 7  ETH/LTC        $11K   1%                         —   3    +2  ···▄▄▄▄▇
+ 8  BTC/ETH        $10K   1%                 fair 2.8%   4    +4  ·▄▇▇▇▇▇▇
  9  BTC/WOW       $5.7K   1%                         —   3    +1  ········
-10  BTC/DOGE      $5.3K   1%                wide 19.3%   5    +5  ···▁▇▇▇▇
+10  BTC/DOGE      $5.3K   1%                wide 19.3%   5    +5  ··▁▇▇▇▇▇
 
-$963K shown · $980K total · top 10 pairs
+$953K shown · $970K total · top 10 pairs
 
 =============================================
 
@@ -40,22 +40,22 @@ Activity
 last 12 snapshots · ~1h window
 
 live offers
-170|         ###
-142|      ######
-115|############
+168|        ####
+141|     #######
+114|############
 
 total offers
-393|          ##
-350|##    ######
-306|############
+391|#     ##### 
+279|########### 
+167|############
 
 active pairs
- 23|       #####
- 20|    ########
- 18|############
+ 23|      ######
+ 21|      ######
+ 19|############
    +------------
-    04:52  05:15 UTC
-now 170 live · 393 total · 23 pairs
+    04:55  05:17 UTC
+now 165 live · 167 total · 23 pairs
 
 =============================================
 
@@ -63,10 +63,10 @@ Liquidity by coin
 
 Coin        Liq  Bar         
 --------  -----  ------------
-XMR       $850K  ############
+XMR       $847K  ############
 ETH        $42K  #           
-BTC        $33K              
 LTC        $29K              
+BTC        $26K              
 USDC_ARC   $20K              
 BCH       $3.8K              
 WOW       $1.3K              
@@ -77,11 +77,11 @@ PART        $11
 
 Offer freshness
 
-<1h  162
+<1h  157
 1–6h  1
 6–24h  7
 >24h  0
-<6h left  165
+<6h left  160
 
 =============================================
 
@@ -89,12 +89,12 @@ New offers · 24h
 
 Pair          New
 ------------  ---
-BTC/XMR       +29
-USDC_ARC/XMR   +9
-ETH/XMR        +9
-BCH/XMR        +9
-LTC/XMR        +7
-BTC/LTC        +7
+BTC/XMR       +32
+USDC_ARC/XMR  +12
+BTC/LTC       +10
+LTC/XMR        +9
+ETH/XMR        +8
+BCH/XMR        +6
 BCH/ETH        +5
 BCH/BTC        +5
 
@@ -107,28 +107,32 @@ fixed one, so one maker can fill several rows here.
 
 Address    Offers    Liq  Pairs
 ---------  ------  -----  -----
-PnL9…feN7      10  $198K      5
 PcA8…aJEr       1  $194K      1
-Ptc7…Y9L6       1  $116K      1
+PnL9…feN7       9  $192K      5
+Ptc7…Y9L6       1  $117K      1
 PrTq…fiVv       1   $97K      1
 Pne9…3CUS       1   $78K      1
 Ppae…HNsR       1   $19K      1
-PZ2U…tgmp       1   $19K      1
-Pw95…kye7       1   $17K      1
+PeRN…bmbD       1   $17K      1
+Pfjx…VzzD       1   $17K      1
 
 =============================================
 
 Since last snapshot
 
-since previous snapshot (20261225T051301Z.json)
-live offers  +0  (170 → 170)
-total offers +6  (387 → 393)
+since previous snapshot (20261225T051506Z.json)
+live offers  -3  (168 → 165)
+total offers -224  (391 → 167)
 pairs         unchanged
 
 pair offer churn (top)
-  ETH/XMR      -1  (21 → 20)
-  LTC/XMR      +1  (22 → 23)
+  BCH/XMR      -4  (10 → 6)
+  BCH/ETH      +1  (4 → 5)
+  ETH/XMR      +1  (20 → 21)
+  LTC/XMR      -1  (23 → 22)
+  BTC/XMR      -1  (44 → 43)
+  ETH/LTC      +1  (2 → 3)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-25 05:15:06 UTC
+market data last fetched at: 2026-12-25 05:17:03 UTC
 plain view: /plain/ · full view: /
