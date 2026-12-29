@@ -1,7 +1,7 @@
 plain text market stats
 
 BasicSwap · SMSG · Nostr · SimpleX
-2026-12-29 18:48:57 UTC
+2026-12-29 18:51:11 UTC
 
 =============================================
 
@@ -11,8 +11,8 @@ listed size       $1.1M  (-14.3% vs 24h ago)
 live offers       144  (+45 vs 24h ago)
 active pairs      25  (+10 vs 24h ago)
 new offers · 24h  152  (-34 vs 24h ago)
-snapshot age      1s
-live seen on      SMSG 26 · Nostr 136 · SimpleX 0
+snapshot age      0s
+live seen on      SMSG 26 · Nostr 131 · SimpleX 0
 
 =============================================
 
@@ -20,16 +20,16 @@ Top pairs
 
  #  Pair            Liq    %  Bar               Spread   N  Δ24h  Trend   
 --  ------------  -----  ---  ------------  ----------  --  ----  --------
- 1  BTC/XMR       $987K  86%  ############  tight 0.2%  40    +1  ··▁▁▂▃▅▇
- 2  BTC/LTC        $48K   4%  #              fair 2.9%  11    +8  ·▁▁▅▇▇▇▇
- 3  LTC/XMR        $13K   1%                 fair 2.2%  16    -5  ·▁▁▄▃▆▇▇
- 4  ETH/XMR        $11K   1%                 wide 3.0%   6   -10  ·▂▄▄▄▆▇▇
- 5  BTC/ETH       $9.6K   1%                 fair 2.8%   4    +4  ·▇▇▇▇▇▇▇
- 6  USDC_ARC/XMR  $8.1K   1%                 wide 8.7%   4     0  ··▇▄▄▄▄▄
- 7  ETH/LTC       $7.6K   1%                 fair 1.6%   8    +4  ·▄▄▇▇▇▇▇
- 8  BCH/XMR       $6.2K   1%                 fair 2.4%   9    +7  ·▄▄▄▄▄▇▇
- 9  BCH/BTC       $5.9K   1%                 fair 2.6%   4    +3  ·▇▇▇▆▆▆▆
-10  BTC/WOW       $5.5K   0%                         —   3    +1  ········
+ 1  BTC/XMR       $987K  86%  ############  tight 0.2%  40    +1  ·▁▁▁▃▄▆▇
+ 2  BTC/LTC        $48K   4%  #              fair 2.9%  10    +7  ··▄▆▇▇▇▆
+ 3  LTC/XMR        $13K   1%                 fair 2.2%  16    -5  ··▂▁▅▆▆▇
+ 4  ETH/XMR        $11K   1%                 wide 3.0%   6   -10  ·▂▂▂▅▇▇▇
+ 5  BTC/ETH       $9.6K   1%                 fair 2.8%   4    +4  ········
+ 6  USDC_ARC/XMR  $8.1K   1%                 wide 8.7%   4     0  ·▇▄▄▄▄▄▄
+ 7  ETH/LTC       $7.6K   1%                 fair 1.6%   8    +4  ··▇▇▇▇▇▇
+ 8  BCH/XMR       $6.2K   1%                 fair 2.4%   9    +7  ·····▇▇▇
+ 9  BCH/BTC       $5.9K   1%                 fair 2.6%   4    +3  ▇▇▇·····
+10  BCH/ETH       $5.6K   0%                 fair 2.2%   5    +4  ▇▇▇▇▇▇·▇
 
 $1.1M shown · $1.1M total · top 10 pairs
 
@@ -41,21 +41,21 @@ last 12 snapshots · ~1h window
 
 live offers
 144|        ####
-104|     #######
+104|    ########
  63|############
 
 total offers
-204|      ######
-136|## #########
+200|     #######
+134|# ##########
  67|############
 
 active pairs
- 25|      ######
- 20|     #######
+ 25|     #######
+ 20|    ########
  14|############
    +------------
-    18:27  18:48 UTC
-now 144 live · 204 total · 25 pairs
+    18:29  18:51 UTC
+now 144 live · 199 total · 25 pairs
 
 =============================================
 
@@ -63,7 +63,7 @@ Liquidity by coin
 
 Coin        Liq  Bar         
 --------  -----  ------------
-XMR       $975K  ############
+XMR       $974K  ############
 BTC       $107K  #           
 LTC        $34K              
 ETH        $19K              
@@ -76,8 +76,8 @@ DOGE       $191
 
 Offer freshness
 
-<1h  135
-1–6h  2
+<1h  134
+1–6h  3
 6–24h  6
 >24h  1
 <6h left  137
@@ -86,16 +86,16 @@ Offer freshness
 
 New offers · 24h
 
-Pair      New
---------  ---
-BTC/XMR   +27
-LTC/XMR   +14
-BTC/LTC   +10
-BCH/XMR    +9
-ETH/LTC    +6
-BCH/LTC    +6
-ETH/XMR    +5
-BTC/DOGE   +5
+Pair     New
+-------  ---
+BTC/XMR  +28
+LTC/XMR  +14
+BTC/LTC  +10
+BCH/XMR   +9
+ETH/LTC   +6
+BCH/LTC   +6
+BCH/ETH   +5
+ETH/XMR   +5
 
 =============================================
 
@@ -119,15 +119,17 @@ Ptxh…587q        1  $5.9K      1
 
 Since last snapshot
 
-since previous snapshot (20261229T184705Z.json)
+since previous snapshot (20261229T184858Z.json)
 live offers  +4  (140 → 144)
-total offers +3  (201 → 204)
+total offers -1  (200 → 199)
 pairs         unchanged
 
 pair offer churn (top)
-  BTC/XMR      +5  (35 → 40)
-  BCH/ETH      -1  (5 → 4)
+  BTC/XMR      +3  (37 → 40)
+  LTC/XMR      +1  (15 → 16)
+  BCH/ETH      +1  (4 → 5)
+  BTC/LTC      -1  (11 → 10)
 
 ---------------------------------------------
-market data last fetched at: 2026-12-29 18:48:57 UTC
+market data last fetched at: 2026-12-29 18:51:11 UTC
 plain view: /plain/ · full view: /
