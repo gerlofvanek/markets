@@ -1,48 +1,49 @@
 {
-  "timestamp": 1798536006,
-  "updated_at": "2026-12-29 09:20:06 UTC",
-  "num_offers": 426,
-  "active_offers": 196,
-  "live_addresses": 181,
+  "timestamp": 1798536090,
+  "updated_at": "2026-12-29 09:21:30 UTC",
+  "num_offers": 436,
+  "active_offers": 197,
+  "live_addresses": 183,
   "unique_pairs": 25,
-  "new_offers_24h": 230,
-  "last_bsx_msg_ts": 1798535992,
+  "new_offers_24h": 229,
+  "last_bsx_msg_ts": 1798536065,
   "stats": {
-    "msgs_received": 1423,
-    "msgs_decrypted": 1123,
-    "offers_parsed": 716,
+    "msgs_received": 1428,
+    "msgs_decrypted": 1128,
+    "offers_parsed": 714,
     "decrypt_errors": 300,
     "not_for_us": 300,
     "parse_errors": 0,
     "message_type_counts": {
-      "offer_revoke": 527,
-      "offer": 1159,
-      "type_15": 10
+      "offer_revoke": 563,
+      "offer": 1219,
+      "type_15": 6,
+      "bid": 1
     },
-    "revokes_seen": 527,
-    "buckets_requested": 50,
-    "haves_received": 50,
-    "wants_sent": 971,
-    "offers_merged_from_previous": 1,
-    "nostr_relays_ok": 4,
-    "nostr_relays_failed": 1,
-    "nostr_events": 596,
-    "nostr_offers": 345,
+    "revokes_seen": 563,
+    "buckets_requested": 47,
+    "haves_received": 47,
+    "wants_sent": 954,
+    "offers_merged_from_previous": 0,
+    "nostr_relays_ok": 5,
+    "nostr_relays_failed": 0,
+    "nostr_events": 838,
+    "nostr_offers": 366,
     "simplex_ok": 0,
     "simplex_messages": 0,
     "simplex_offers": 0,
-    "relay_msgs_decrypted": 573,
+    "relay_msgs_decrypted": 661,
     "offers_rejected": {
-      "unknown_coin": 178
+      "unknown_coin": 187
     },
     "simplex_error": "simplex-chat exited 1",
-    "relay_not_for_us": 6,
-    "reposts_collapsed": 47,
-    "revoked_offers_dropped": 244,
+    "relay_not_for_us": 160,
+    "reposts_collapsed": 38,
+    "revoked_offers_dropped": 240,
     "revokes_invalid_sig": 1,
-    "revokes_matched_offer": 239,
-    "revokes_orphan": 197,
-    "revokes_persisted": 58020
+    "revokes_matched_offer": 237,
+    "revokes_orphan": 203,
+    "revokes_persisted": 58014
   },
   "offers": [
     {
@@ -192,8 +193,15 @@
       "seen_on": [
         "smsg"
       ],
-      "bid_count": 0,
-      "highest_bid": null
+      "bid_count": 1,
+      "highest_bid": {
+        "amount": 1000000000000000,
+        "amount_to": 150000000000,
+        "amount_str": "10000.00000000000",
+        "amount_to_str": "1500.00000000",
+        "expires_in_s": 999995653,
+        "active_bid_count": 1
+      }
     },
     {
       "msg_id": "000000006b32e011ecf0496c536fd262258721677c1b832375079228",
@@ -228,7 +236,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -266,7 +275,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -304,7 +314,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -342,7 +353,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -380,7 +392,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -414,462 +427,6 @@
       "addr_from": "PeMkbgPNoroGuSaENViGESgKkMaJSG6SvG",
       "message_nets": "smsg",
       "networks": [
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d1ad94897d3611564babfd064eae66aebff8ad12fca",
-      "timestamp": 1798532378,
-      "protocol_version": 9,
-      "coin_from": "LTC",
-      "coin_to": "XMR",
-      "coin_from_id": 3,
-      "coin_to_id": 6,
-      "amount_from": 160000000,
-      "amount_to": 163095418971,
-      "amount_from_str": "1.60000000",
-      "amount_to_str": "0.163095418971",
-      "min_bid_amount": 1000000,
-      "min_bid_amount_str": "0.01000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 1000,
-      "fee_rate_to": 20000000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.101934636856875,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PkTFuNKVfcb6yoqrzspxDWdYtnXRL9pjTD",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d23028263d7629129a016b21987f1b5a52d63a89d86",
-      "timestamp": 1798532387,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 300000000000000,
-      "amount_to": 262016700,
-      "amount_from_str": "300.000000000000",
-      "amount_to_str": "2.62016700",
-      "min_bid_amount": 50000000000000,
-      "min_bid_amount_str": "50.000000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1011,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 0.00873389,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Ptm3Sfz8ZKhbG7r75fkWk1NxRcnuodziWv",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d263af4ce5c0b5e1d4d12f2aeb6330671ea7c0d153f",
-      "timestamp": 1798532390,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 1500000000000,
-      "amount_to": 1241377,
-      "amount_from_str": "1.500000000000",
-      "amount_to_str": "0.01241377",
-      "min_bid_amount": 1000000000000,
-      "min_bid_amount_str": "1.000000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.008275846666666666,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PuW4pYsToQdPoCYggfQSjvxNm5CV2FXEXC",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d2ea4951d3166e9ae572006c1940d7e3994d24f5d12",
-      "timestamp": 1798532398,
-      "protocol_version": 9,
-      "coin_from": "BTC",
-      "coin_to": "XMR",
-      "coin_from_id": 2,
-      "coin_to_id": 6,
-      "amount_from": 1500000,
-      "amount_to": 2812500000000,
-      "amount_from_str": "0.01500000",
-      "amount_to_str": "2.812500000000",
-      "min_bid_amount": 100000,
-      "min_bid_amount_str": "0.00100000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 1000,
-      "fee_rate_to": 20000000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 187.5,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Pf5V6fQdvxcMvrks3xKZ69VSYDh5XUtDJ5",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d3b2a64589b62bc35697b1db32338daf46b38681c27",
-      "timestamp": 1798532411,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 1000000000000,
-      "amount_to": 827585,
-      "amount_from_str": "1.000000000000",
-      "amount_to_str": "0.00827585",
-      "min_bid_amount": 700000000000,
-      "min_bid_amount_str": "0.700000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.00827585,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PYaHjzR3wn8kKbLwwKKGuiwKDWLctUucwe",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d3eb798b2ace321e3cdcad0ff6ab11df8814dc856d2",
-      "timestamp": 1798532414,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 2000000000000,
-      "amount_to": 1655170,
-      "amount_from_str": "2.000000000000",
-      "amount_to_str": "0.01655170",
-      "min_bid_amount": 1500000000000,
-      "min_bid_amount_str": "1.500000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.00827585,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PahVz1Pns97i9GzHSoZf2EEBsM82gbSkUb",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d41933b1c2eb05c4136f256f40de68fe666646c577a",
-      "timestamp": 1798532417,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "LTC",
-      "coin_from_id": 6,
-      "coin_to_id": 3,
-      "amount_from": 350000000000,
-      "amount_to": 356746051,
-      "amount_from_str": "0.350000000000",
-      "amount_to_str": "3.56746051",
-      "min_bid_amount": 180000000000,
-      "min_bid_amount_str": "0.180000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 10.192744314285715,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PhyQgQ651djzhbmCJRfgQcH8HfQtoCGuUL",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d4381d74019ca9845be5d3e422a5e4532a6a730c284",
-      "timestamp": 1798532419,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "LTC",
-      "coin_from_id": 6,
-      "coin_to_id": 3,
-      "amount_from": 1000000000000,
-      "amount_to": 1024224770,
-      "amount_from_str": "1.000000000000",
-      "amount_to_str": "10.24224770",
-      "min_bid_amount": 700000000000,
-      "min_bid_amount_str": "0.700000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 10.2422477,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PgGSDJF6f5iiWeKtrih1TRLNFWptbT3Q4P",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d44c190f4c4512cacd4721c4fb37611aba096842a8f",
-      "timestamp": 1798532420,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "LTC",
-      "coin_from_id": 6,
-      "coin_to_id": 3,
-      "amount_from": 2000000000000,
-      "amount_to": 2033598528,
-      "amount_from_str": "2.000000000000",
-      "amount_to_str": "20.33598528",
-      "min_bid_amount": 1500000000000,
-      "min_bid_amount_str": "1.500000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 10.16799264,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PeBMCvxJ3qgCjLjJeKRKf8Z4eBq1SPjZyt",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d46aad41585353526221da382207fb694cf1020c1cc",
-      "timestamp": 1798532422,
-      "protocol_version": 2,
-      "coin_from": "XMR",
-      "coin_to": "ETH",
-      "coin_from_id": 6,
-      "coin_to_id": 19,
-      "amount_from": 700000000000,
-      "amount_to": 18168990,
-      "amount_from_str": "0.700000000000",
-      "amount_to_str": "0.18168990",
-      "min_bid_amount": 350000000000,
-      "min_bid_amount_str": "0.350000000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 0.259557,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PuDRJwtkiZ4ivoL3KgnxnGJXt58VhyHVL3",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d47b01a8f7de3fc556c26f90545e395c02aa1e8be45",
-      "timestamp": 1798532423,
-      "protocol_version": 2,
-      "coin_from": "USDC_ARC",
-      "coin_to": "LTC",
-      "coin_from_id": 21,
-      "coin_to_id": 3,
-      "amount_from": 255000000000,
-      "amount_to": 6532615500,
-      "amount_from_str": "2550.00000000",
-      "amount_to_str": "65.32615500",
-      "min_bid_amount": 1000000000,
-      "min_bid_amount_str": "10.00000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 900,
-      "rate": 0.0256181,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PbzmfME6k78NyaWQodC2gPohv16yj6CiGi",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b336d62a9b7150c935ab64253d44a9e759752454282dd3e",
-      "timestamp": 1798532450,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 620000000000000,
-      "amount_to": 541728720,
-      "amount_from_str": "620.000000000000",
-      "amount_to_str": "5.41728720",
-      "min_bid_amount": 5000000000000,
-      "min_bid_amount_str": "5.000000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1011,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 1200,
-      "rate": 0.00873756,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Ptm3Sfz8ZKhbG7r75fkWk1NxRcnuodziWv",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
         "smsg"
       ],
       "seen_on": [
@@ -1176,7 +733,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -1900,8 +1458,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d263af4ce5c0b5e1d4d12f2aeb6330671ea7c0d153f"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336e5945445b144464eb431b15873fe71f96800c892395",
@@ -1974,7 +1531,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -2091,8 +1649,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d3b2a64589b62bc35697b1db32338daf46b38681c27"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336ea6f9b5c37d0c2cddfbb8394e6d218991266fabe3f2",
@@ -2130,8 +1687,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d3eb798b2ace321e3cdcad0ff6ab11df8814dc856d2"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336ea8932eb498a817b9e4e358db38b37491961249b986",
@@ -3394,8 +2950,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d1ad94897d3611564babfd064eae66aebff8ad12fca"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336f9b2562ed73cfcc26edf38af9b4e382391e990ee449",
@@ -3701,8 +3256,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d41933b1c2eb05c4136f256f40de68fe666646c577a"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336fd394c6de81d4fc929c45723f269c53cfa4a5e8ea70",
@@ -3740,8 +3294,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d4381d74019ca9845be5d3e422a5e4532a6a730c284"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336fd4e7c7f2eb70022f552ec5901d513c028d8324bf01",
@@ -3779,8 +3332,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d44c190f4c4512cacd4721c4fb37611aba096842a8f"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336fd66112bb0ea009f55c4582b4d4cceefdbde148f1b2",
@@ -3818,8 +3370,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d46aad41585353526221da382207fb694cf1020c1cc"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b336fe6af31f98618ff4b973be9a3193a25b0507eac3f4b",
@@ -4248,43 +3799,6 @@
       "bid_count": 0,
       "highest_bid": null,
       "repost_of": "000000006b336de2554b2d90395b2d47e5e11ba51e46fe79f2de32aa"
-    },
-    {
-      "msg_id": "000000006b337057ae2972998573fe0f1d2329741d191a2b31f9ea64",
-      "timestamp": 1798533207,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 1000000000000,
-      "amount_to": 818949,
-      "amount_from_str": "1.000000000000",
-      "amount_to_str": "0.00818949",
-      "min_bid_amount": 1000000000000,
-      "min_bid_amount_str": "1.000000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 1011,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 900,
-      "rate": 0.00818949,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Pcf55VCEdS8CRzGbPo48ZAQUXPNCQHnzSn",
-      "message_nets": "smsg",
-      "networks": [
-        "smsg"
-      ],
-      "seen_on": [
-        "smsg"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
     },
     {
       "msg_id": "000000006b33705a6332d5c2132ab97d2698ab0f206035646511c3cd",
@@ -5177,8 +4691,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d47b01a8f7de3fc556c26f90545e395c02aa1e8be45"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b33710451ded9998e704ef6cadcab64c532664ed0a9652f",
@@ -6269,8 +5782,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d23028263d7629129a016b21987f1b5a52d63a89d86"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b3371ea02efbb4e928d81ee6ac46b2a9d08658ad4234148",
@@ -6463,8 +5975,7 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b336d62a9b7150c935ab64253d44a9e759752454282dd3e"
+      "highest_bid": null
     },
     {
       "msg_id": "000000006b33722b3866a14e062397d428c5fcb256df643fbfad15ad",
@@ -7554,7 +7065,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -7592,7 +7104,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -7630,7 +7143,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -7668,7 +7182,8 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg"
+        "smsg",
+        "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -8961,6 +8476,551 @@
       "repost_of": "000000006b33717f57c19813dc3249bf5818a5cefcbf4b587b6b696b"
     },
     {
+      "msg_id": "000000006b3373aade0952f5866d3e668d2031ed87b4cef6192d191a",
+      "timestamp": 1798534058,
+      "protocol_version": 9,
+      "coin_from": "BTC",
+      "coin_to": "XMR",
+      "coin_from_id": 2,
+      "coin_to_id": 6,
+      "amount_from": 590000,
+      "amount_to": 1000000000001,
+      "amount_from_str": "0.00590000",
+      "amount_to_str": "1.000000000001",
+      "min_bid_amount": 590000,
+      "min_bid_amount_str": "0.00590000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 1000,
+      "fee_rate_to": 20000000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 169.49152542389834,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PdHyXf4QRBQm8NW3GW8ow5hn995TapYjrX",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b3373b7a1db4573941e93c82aa2376ade505b95837c8369",
+      "timestamp": 1798534071,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 1000000000000,
+      "amount_to": 817417,
+      "amount_from_str": "1.000000000000",
+      "amount_to_str": "0.00817417",
+      "min_bid_amount": 1000000000000,
+      "min_bid_amount_str": "1.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1011,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 900,
+      "rate": 0.00817417,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Pjt1P1M2CpRk5EctLAatbJZm58BJHRBuUr",
+      "message_nets": "smsg",
+      "networks": [
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b3373b947c720bc99546ba003b0431634deba7d4c4d1c8c",
+      "timestamp": 1798534073,
+      "protocol_version": 2,
+      "coin_from": "PART",
+      "coin_to": "USDC_ARC",
+      "coin_from_id": 1,
+      "coin_to_id": 21,
+      "amount_from": 10000000000,
+      "amount_to": 2000000000,
+      "amount_from_str": "100.00000000",
+      "amount_to_str": "20.00000000",
+      "min_bid_amount": 100000000,
+      "min_bid_amount_str": "1.00000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 0.2,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Ps1n4EoMgkywTFBWV8ffbbtUg5r4WCmX7f",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b3373cb70eef053d77ac83f7686a2918e6cb1992b7c5160",
+      "timestamp": 1798534091,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 700000000000,
+      "amount_to": 577479,
+      "amount_from_str": "0.700000000000",
+      "amount_to_str": "0.00577479",
+      "min_bid_amount": 350000000000,
+      "min_bid_amount_str": "0.350000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.0082497,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PanV7njRFQPHFEwDv7EvYuiWJPbEUMvmHD",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33729e196b9417ff08870238eee73f54a0f73c541371e3"
+    },
+    {
+      "msg_id": "000000006b3373cd988bca8ac4a0fadd29c3fd9cbc29980a75d3c4f3",
+      "timestamp": 1798534093,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 350000000000,
+      "amount_to": 288739,
+      "amount_from_str": "0.350000000000",
+      "amount_to_str": "0.00288739",
+      "min_bid_amount": 180000000000,
+      "min_bid_amount_str": "0.180000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.008249685714285715,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PffwPQpQzvrvbQM23YvB78BVq1bHCPRCvt",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3372a008489f7b4570c23b86fa716f0335d7afa5e02988"
+    },
+    {
+      "msg_id": "000000006b3373d271c1664aa60149306bd3ea1ea79e6df9eabca216",
+      "timestamp": 1798534098,
+      "protocol_version": 2,
+      "coin_from": "LTC",
+      "coin_to": "ETH",
+      "coin_from_id": 3,
+      "coin_to_id": 19,
+      "amount_from": 725000000,
+      "amount_to": 18748768,
+      "amount_from_str": "7.25000000",
+      "amount_to_str": "0.18748768",
+      "min_bid_amount": 1000000,
+      "min_bid_amount_str": "0.01000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 0.025860369655172414,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PmPERcGw1bYp9bjhtZGCxh2HhzaBCxtRgX",
+      "message_nets": "nostr,simplex,smsg",
+      "networks": [
+        "nostr",
+        "simplex",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b3373eab8fc1dab56b2b005095f6064dcc49a0c45999d44",
+      "timestamp": 1798534122,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "PART_BLIND",
+      "coin_from_id": 6,
+      "coin_to_id": 7,
+      "amount_from": 120000000000,
+      "amount_to": 74340000000,
+      "amount_from_str": "0.120000000000",
+      "amount_to_str": "743.40000000",
+      "min_bid_amount": 20000000000,
+      "min_bid_amount_str": "0.020000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 28800,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 200000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 6195.0,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Ps6RYTNPDW7SaR3UJG41dsS5HdvYEy1fLR",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337407a4fc8bd933b0fc661e73887b4b494903fa8ebc69",
+      "timestamp": 1798534151,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 1000000000000,
+      "amount_to": 824920,
+      "amount_from_str": "1.000000000000",
+      "amount_to_str": "0.00824920",
+      "min_bid_amount": 700000000000,
+      "min_bid_amount_str": "0.700000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.0082492,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PqpaEwCnGY4hAbywpBn7E6ebrZN24muPH2",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3372a2e1dcde0a609765dee21a948f65c71c9049c9d262"
+    },
+    {
+      "msg_id": "000000006b33740ac4828905fb552b8f1120219d6c61d80540ab315b",
+      "timestamp": 1798534154,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 2000000000000,
+      "amount_to": 1649840,
+      "amount_from_str": "2.000000000000",
+      "amount_to_str": "0.01649840",
+      "min_bid_amount": 1500000000000,
+      "min_bid_amount_str": "1.500000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.0082492,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PezFJ61MjrhkNuD3yhzqV5W5LoLFmnAvkS",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3372de61c43abbf18dec2a7b2b2f7530c941cfaa17ee08"
+    },
+    {
+      "msg_id": "000000006b33740d12e88eac8c09632f8b9c108f5ef1789fb1451f8a",
+      "timestamp": 1798534157,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "LTC",
+      "coin_from_id": 6,
+      "coin_to_id": 3,
+      "amount_from": 18000000000000,
+      "amount_to": 18220829328,
+      "amount_from_str": "18.000000000000",
+      "amount_to_str": "182.20829328",
+      "min_bid_amount": 12000000000000,
+      "min_bid_amount_str": "12.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 10.122682959999999,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PgxGW9iuPNWST2pHs34oB4EQcsPU8Ks4nw",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33717a351eec1d52218626d2eed46251f2d23c4e42b6e1"
+    },
+    {
+      "msg_id": "000000006b33740ff7cf75384f0cff9df9e08e3c64c79e253097d57d",
+      "timestamp": 1798534159,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "LTC",
+      "coin_from_id": 6,
+      "coin_to_id": 3,
+      "amount_from": 4500000000000,
+      "amount_to": 4566269029,
+      "amount_from_str": "4.500000000000",
+      "amount_to_str": "45.66269029",
+      "min_bid_amount": 3000000000000,
+      "min_bid_amount_str": "3.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 10.147264508888888,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PoHHLwrCZFGGXvT2LTncw34TATFzCZBWjC",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33717c77ef25f29c31783ee294ec6d0a69595539f5fb3f"
+    },
+    {
+      "msg_id": "000000006b33741055135541859b6f10b5653a690f5ae081b5ac11e5",
+      "timestamp": 1798534160,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 18000000000000,
+      "amount_to": 465233220,
+      "amount_from_str": "18.000000000000",
+      "amount_to_str": "4.65233220",
+      "min_bid_amount": 12000000000000,
+      "min_bid_amount_str": "12.000000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.2584629,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PuNYBc1qepsd1iALshiMT7yjN1qcGaDhhP",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33717e9f2dbe7efbee671756e51f1bfd3f7f4b1300dc2e"
+    },
+    {
+      "msg_id": "000000006b337412c950cb05a8a100b983e7c856c1946fcbfd8c8a2a",
+      "timestamp": 1798534162,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 12000000000000,
+      "amount_to": 310155480,
+      "amount_from_str": "12.000000000000",
+      "amount_to_str": "3.10155480",
+      "min_bid_amount": 9000000000000,
+      "min_bid_amount_str": "9.000000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.2584629,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PrvzNjupX89PyuTjEu4ZLkCaGM2F28yWG9",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33739921b78da651cb4b53638107daba544bc86041a32f"
+    },
+    {
+      "msg_id": "000000006b337413de8815e31e60a8e3f324c44e4cb46d07045ed88a",
+      "timestamp": 1798534163,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 350000000000,
+      "amount_to": 9046201,
+      "amount_from_str": "0.350000000000",
+      "amount_to_str": "0.09046201",
+      "min_bid_amount": 180000000000,
+      "min_bid_amount_str": "0.180000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.2584628857142857,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Ptp2GhX2KgCHnugpiu5d2qq3nN4ELxyqj1",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b337180fa8384dc53e74f515eea6e0fe63b280284cf4de7"
+    },
+    {
       "msg_id": "000000006b3376947bee88bc306c675a553212f1804771c66e6573ae",
       "timestamp": 1798534804,
       "protocol_version": 9,
@@ -9071,8 +9131,7 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg",
-        "nostr"
+        "smsg"
       ],
       "bid_count": 0,
       "highest_bid": null,
@@ -9158,6 +9217,201 @@
       "highest_bid": null
     },
     {
+      "msg_id": "000000006b3376aa7db69eea2f0f4812e50e94977b535a68522ba68e",
+      "timestamp": 1798534826,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "LTC",
+      "coin_from_id": 6,
+      "coin_to_id": 3,
+      "amount_from": 18000000000000,
+      "amount_to": 18312522120,
+      "amount_from_str": "18.000000000000",
+      "amount_to_str": "183.12522120",
+      "min_bid_amount": 12000000000000,
+      "min_bid_amount_str": "12.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 10.1736234,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PmUnPm5otNZRyxvNedo35EZvt5o1EkYLgj",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33740d12e88eac8c09632f8b9c108f5ef1789fb1451f8a"
+    },
+    {
+      "msg_id": "000000006b3376abe1daa7e04283003eb4a8cbeb73eb701fc62fc028",
+      "timestamp": 1798534827,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "LTC",
+      "coin_from_id": 6,
+      "coin_to_id": 3,
+      "amount_from": 4500000000000,
+      "amount_to": 4589247892,
+      "amount_from_str": "4.500000000000",
+      "amount_to_str": "45.89247892",
+      "min_bid_amount": 3000000000000,
+      "min_bid_amount_str": "3.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 10.19832864888889,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PY7mPRqRYhbHyFqrgwMRv2yD6rsCXz2raw",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33740ff7cf75384f0cff9df9e08e3c64c79e253097d57d"
+    },
+    {
+      "msg_id": "000000006b3376ad2bd46d5a7a94f5fd23de46755893986f4cc6ce20",
+      "timestamp": 1798534829,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 18000000000000,
+      "amount_to": 467654652,
+      "amount_from_str": "18.000000000000",
+      "amount_to_str": "4.67654652",
+      "min_bid_amount": 12000000000000,
+      "min_bid_amount_str": "12.000000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.25980813999999997,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Pht25jv3fHgtCLSABP7FBFrqZvPYNxXinN",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b33741055135541859b6f10b5653a690f5ae081b5ac11e5"
+    },
+    {
+      "msg_id": "000000006b3376afdb24979c99e701add9cbcc263b6b5ce6a63c33c7",
+      "timestamp": 1798534831,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 12000000000000,
+      "amount_to": 311769768,
+      "amount_from_str": "12.000000000000",
+      "amount_to_str": "3.11769768",
+      "min_bid_amount": 9000000000000,
+      "min_bid_amount_str": "9.000000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.25980814,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PYWjspwDbNM7e4R5P5YhPsyrykpV29AfBV",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b337412c950cb05a8a100b983e7c856c1946fcbfd8c8a2a"
+    },
+    {
+      "msg_id": "000000006b3376b07dfb8b686bca8b1daed51ba8359cc51adc86252e",
+      "timestamp": 1798534832,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "ETH",
+      "coin_from_id": 6,
+      "coin_to_id": 19,
+      "amount_from": 350000000000,
+      "amount_to": 9093284,
+      "amount_from_str": "0.350000000000",
+      "amount_to_str": "0.09093284",
+      "min_bid_amount": 180000000000,
+      "min_bid_amount_str": "0.180000000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.2598081142857143,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Pdu832sCoKxns17iXPxEGAc7uvpNL3Bzr2",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b337413de8815e31e60a8e3f324c44e4cb46d07045ed88a"
+    },
+    {
       "msg_id": "000000006b3376c148afbe12abc20daf54798505b3c097c0ee048a4c",
       "timestamp": 1798534849,
       "protocol_version": 2,
@@ -9232,7 +9486,8 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null
+      "highest_bid": null,
+      "repost_of": "000000006b3373cb70eef053d77ac83f7686a2918e6cb1992b7c5160"
     },
     {
       "msg_id": "000000006b3376daa167a4b9fe425688ca542bab16c97fbb48e4dc75",
@@ -9270,7 +9525,8 @@
         "smsg"
       ],
       "bid_count": 0,
-      "highest_bid": null
+      "highest_bid": null,
+      "repost_of": "000000006b33740ac4828905fb552b8f1120219d6c61d80540ab315b"
     },
     {
       "msg_id": "000000006b3376dec678fbf11e5a0124a061d813d17e54c996fdff97",
@@ -9305,8 +9561,7 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg",
-        "nostr"
+        "smsg"
       ],
       "bid_count": 0,
       "highest_bid": null,
@@ -10733,8 +10988,7 @@
         "smsg"
       ],
       "seen_on": [
-        "smsg",
-        "nostr"
+        "smsg"
       ],
       "bid_count": 0,
       "highest_bid": null
@@ -11555,6 +11809,84 @@
       "repost_of": "000000006b33736ed0fd7ec5a0ee39dd71f0c754fef3ed1d96d30c0c"
     },
     {
+      "msg_id": "000000006b3378f4f5f93244be0f9b2fa1e4406ae45bd308ab23f291",
+      "timestamp": 1798535412,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 350000000000,
+      "amount_to": 288614,
+      "amount_from_str": "0.350000000000",
+      "amount_to_str": "0.00288614",
+      "min_bid_amount": 180000000000,
+      "min_bid_amount_str": "0.180000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1011,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.008246114285714286,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PjYzYyDFm8ERMmudDWkR8tSrjNBoftoHL2",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3377a7eca2b1b103a395d0850e01821d81530275dbad86"
+    },
+    {
+      "msg_id": "000000006b3378f6920536ff2ee6e791ebf0e1acee4e1a5213d92455",
+      "timestamp": 1798535414,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 1000000000000,
+      "amount_to": 824612,
+      "amount_from_str": "1.000000000000",
+      "amount_to_str": "0.00824612",
+      "min_bid_amount": 700000000000,
+      "min_bid_amount_str": "0.700000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1011,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.00824612,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PggeGRemzGFNb14Vj7Pv6yGQkWtaCS7AWG",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3377a9bd5aab1f369d86eed0eb636cc31f0b03db26de21"
+    },
+    {
       "msg_id": "000000006b33790eed31ed1966f7ca8ce5bc7864b6d2a4d82517c736",
       "timestamp": 1798535438,
       "protocol_version": 9,
@@ -11670,6 +12002,84 @@
       ],
       "bid_count": 0,
       "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b33792f67fb0b97ff3c4a6ddd304eb68366912523ddc680",
+      "timestamp": 1798535471,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 700000000000,
+      "amount_to": 577228,
+      "amount_from_str": "0.700000000000",
+      "amount_to_str": "0.00577228",
+      "min_bid_amount": 350000000000,
+      "min_bid_amount_str": "0.350000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1011,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.008246114285714286,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PokAZqsyCh6ukJVEmy6GEGEKsbxqZHASzP",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b337802850357127a31865a936a0ae5d30760d661fc17ef"
+    },
+    {
+      "msg_id": "000000006b337933198893fbe315915537c9c100b576eccc175bcd2c",
+      "timestamp": 1798535475,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 4500000000000,
+      "amount_to": 3710754,
+      "amount_from_str": "4.500000000000",
+      "amount_to_str": "0.03710754",
+      "min_bid_amount": 3000000000000,
+      "min_bid_amount_str": "3.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 1011,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.008246120000000001,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Pe1dXha5VJpuaEQTd17RPdk6bV15xG4av8",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3377ca0686529dbd5489559230ec6bd94bd2a7e06401fe"
     },
     {
       "msg_id": "000000006b33793669afb3a8794b9de5959d445c39c04cfcd6f36756",
@@ -15539,84 +15949,206 @@
         "smsg"
       ],
       "seen_on": [
+        "smsg",
         "nostr"
       ],
       "bid_count": 0,
       "highest_bid": null
     },
     {
-      "msg_id": "000000006b30da62e4701202b3252004a9929debbaebb66326b1c248",
-      "timestamp": 1798363746,
-      "protocol_version": 1,
-      "coin_from": "BTC",
-      "coin_to": "XMR",
-      "coin_from_id": 2,
-      "coin_to_id": 6,
-      "amount_from": 50000,
-      "amount_to": 1000000000,
-      "amount_from_str": "0.00050000",
-      "amount_to_str": "0.001000000000",
-      "min_bid_amount": 0,
-      "min_bid_amount_str": "0.00000000",
-      "swap_type": 0,
-      "lock_type": 0,
-      "lock_value": 0,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": false,
+      "msg_id": "000000006b337b2520ec086d711d21d5b61c7f58329e8bec18b08247",
+      "timestamp": 1798535973,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 1000000000000,
+      "amount_to": 817096,
+      "amount_from_str": "1.000000000000",
+      "amount_to_str": "0.00817096",
+      "min_bid_amount": 1000000000000,
+      "min_bid_amount_str": "1.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 2469,
+      "amount_negotiable": true,
       "rate_negotiable": false,
-      "auto_accept_type": 0,
-      "time_valid": 600,
-      "rate": 2.0,
+      "auto_accept_type": 1,
+      "time_valid": 900,
+      "rate": 0.00817096,
       "proof_address": "",
       "has_proof": false,
-      "addr_from": "PgTfpGmwtXppGVrNUAdJicKAVErZBEK2xo",
-      "message_nets": "nostr",
+      "addr_from": "Pn1iLdh27wJfgx86Gy9xPqKH5oZZbti6wv",
+      "message_nets": "smsg",
       "networks": [
-        "nostr"
+        "smsg"
       ],
       "seen_on": [
-        "nostr"
+        "smsg"
       ],
       "bid_count": 0,
       "highest_bid": null
     },
     {
-      "msg_id": "000000006b337994885445f87e2e0880168890c72115b842adca3fbc",
-      "timestamp": 1798535572,
+      "msg_id": "000000006b337b2f6d46c4b023aa871db8fc73bc23d0bf4420ad2508",
+      "timestamp": 1798535983,
       "protocol_version": 9,
       "coin_from": "LTC",
       "coin_to": "XMR",
       "coin_from_id": 3,
       "coin_to_id": 6,
-      "amount_from": 746926100,
-      "amount_to": 753406057380,
-      "amount_from_str": "7.46926100",
-      "amount_to_str": "0.753406057380",
-      "min_bid_amount": 100000000,
-      "min_bid_amount_str": "1.00000000",
+      "amount_from": 160000000,
+      "amount_to": 163924735838,
+      "amount_from_str": "1.60000000",
+      "amount_to_str": "0.163924735838",
+      "min_bid_amount": 1000000,
+      "min_bid_amount_str": "0.01000000",
       "swap_type": 5,
       "lock_type": 2,
-      "lock_value": 14400,
+      "lock_value": 86400,
       "fee_rate_from": 1000,
       "fee_rate_to": 20000000,
       "amount_negotiable": true,
       "rate_negotiable": false,
       "auto_accept_type": 1,
-      "time_valid": 1800,
-      "rate": 0.10086754999992636,
+      "time_valid": 600,
+      "rate": 0.10245295989874999,
       "proof_address": "",
       "has_proof": false,
-      "addr_from": "PfMiZvVdFxLztdFGZbUXwgRKQXM82XnuD8",
-      "message_nets": "nostr",
+      "addr_from": "PrvHwJf3x1mfReKUk7cB1LSJwyQMmBQ5Bh",
+      "message_nets": "nostr,smsg",
       "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
         "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3378b3413a5d9858bb8e5de08e06cd878e7bc24968892e"
+    },
+    {
+      "msg_id": "000000006b337b38b48a67df69bc7fbacff99c37af454583353c8ec9",
+      "timestamp": 1798535992,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 3000000000000,
+      "amount_to": 2478603,
+      "amount_from_str": "3.000000000000",
+      "amount_to_str": "0.02478603",
+      "min_bid_amount": 2000000000000,
+      "min_bid_amount_str": "2.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 2469,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 600,
+      "rate": 0.00826201,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PaBaZ16wNvfcp3uw9oc8dVTowmqCaz545k",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3379d33f159bea87b13930b7f89ca10bf8b41439aac20b"
+    },
+    {
+      "msg_id": "000000006b337b5bcfd1f830cbf057d2a85cbb0906f4721ed067641c",
+      "timestamp": 1798536027,
+      "protocol_version": 2,
+      "coin_from": "ETH",
+      "coin_to": "LTC",
+      "coin_from_id": 19,
+      "coin_to_id": 3,
+      "amount_from": 500000,
+      "amount_to": 19883834,
+      "amount_from_str": "0.00500000",
+      "amount_to_str": "0.19883834",
+      "min_bid_amount": 500000,
+      "min_bid_amount_str": "0.00500000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 39.767668,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Pqe7oH2QpoqDZ461PXaLLrB9bq1thfDHnm",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "smsg",
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337b639a0a461e177e30533877fc716be40abab00dc049",
+      "timestamp": 1798536035,
+      "protocol_version": 9,
+      "coin_from": "XMR",
+      "coin_to": "BTC",
+      "coin_from_id": 6,
+      "coin_to_id": 2,
+      "amount_from": 300000000000000,
+      "amount_to": 261098100,
+      "amount_from_str": "300.000000000000",
+      "amount_to_str": "2.61098100",
+      "min_bid_amount": 50000000000000,
+      "min_bid_amount_str": "50.000000000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 20000000,
+      "fee_rate_to": 2469,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1200,
+      "rate": 0.00870327,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "Ptm3Sfz8ZKhbG7r75fkWk1NxRcnuodziWv",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
       ],
       "seen_on": [
         "nostr"
       ],
       "bid_count": 0,
-      "highest_bid": null
+      "highest_bid": null,
+      "repost_of": "000000006b33769defce56501b628c12e674a3ab8c64a3e62467df2f"
     },
     {
       "msg_id": "000000006b3379949e8245e3e2aacb79ec9d0a5b22ae87fcb9152a5f",
@@ -15924,158 +16456,6 @@
       "repost_of": "000000006b3370d0b37aeca37ad4ec36b68ecea2ef61644c1b638f48"
     },
     {
-      "msg_id": "000000006b337556f221fbc0d8510597a2acf766d598d49524b0c5ca",
-      "timestamp": 1798534486,
-      "protocol_version": 2,
-      "coin_from": "XMR",
-      "coin_to": "USDC_ARC",
-      "coin_from_id": 6,
-      "coin_to_id": 21,
-      "amount_from": 27481300000000,
-      "amount_to": 1102073814236,
-      "amount_from_str": "27.481300000000",
-      "amount_to_str": "11020.73814236",
-      "min_bid_amount": 190800000000,
-      "min_bid_amount_str": "0.190800000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 401.02681250013643,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PrAHUDZHnGqTc7H8RT4e2H9Ht2E6kKCV59",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b337554cc78ec65e29d8ca8b33bfc18b6c37557731e7833",
-      "timestamp": 1798534484,
-      "protocol_version": 2,
-      "coin_from": "XMR",
-      "coin_to": "USDC_ARC",
-      "coin_from_id": 6,
-      "coin_to_id": 21,
-      "amount_from": 190800000000,
-      "amount_to": 7706347605,
-      "amount_from_str": "0.190800000000",
-      "amount_to_str": "77.06347605",
-      "min_bid_amount": 25500000000,
-      "min_bid_amount_str": "0.025500000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 403.89662500000003,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PuLnGspeZm8GKZmnpE6HpQeVSaXNMDv2Fc",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b33754e8036074c92c1d2a2e2cda276881baa7ec7c23da7",
-      "timestamp": 1798534478,
-      "protocol_version": 2,
-      "coin_from": "XMR",
-      "coin_to": "USDT0_STABLE",
-      "coin_from_id": 6,
-      "coin_to_id": 20,
-      "amount_from": 27481300000000,
-      "amount_to": 1102811674637,
-      "amount_from_str": "27.481300000000",
-      "amount_to_str": "11028.11674637",
-      "min_bid_amount": 190800000000,
-      "min_bid_amount_str": "0.190800000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 401.29530795013335,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PgRbzCBLH6pEvGnX17tgYh2ohTtaaRv5ke",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b33754c9440eeecff1f6c05b906a9959af4ec994c0ad3e5",
-      "timestamp": 1798534476,
-      "protocol_version": 2,
-      "coin_from": "XMR",
-      "coin_to": "USDT0_STABLE",
-      "coin_from_id": 6,
-      "coin_to_id": 20,
-      "amount_from": 190800000000,
-      "amount_to": 7701758389,
-      "amount_from_str": "0.190800000000",
-      "amount_to_str": "77.01758389",
-      "min_bid_amount": 25500000000,
-      "min_bid_amount_str": "0.025500000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 403.6561000524109,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PsW1AwZ2ZfgiiL2y55mENtjvHNBnrksGQj",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
       "msg_id": "000000006b337510df4705cf469adbee827094387866f94cbee4f392",
       "timestamp": 1798534416,
       "protocol_version": 9,
@@ -16102,44 +16482,6 @@
       "proof_address": "",
       "has_proof": false,
       "addr_from": "PZatstWnGUv23dGDpRH8q8XKnbszNfW1qE",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b3374a2d511a2559cf1860117541d01ddae80dd88cde569",
-      "timestamp": 1798534306,
-      "protocol_version": 2,
-      "coin_from": "BTC",
-      "coin_to": "ETH",
-      "coin_from_id": 2,
-      "coin_to_id": 19,
-      "amount_from": 254799,
-      "amount_to": 8080000,
-      "amount_from_str": "0.00254799",
-      "amount_to_str": "0.08080000",
-      "min_bid_amount": 100280,
-      "min_bid_amount_str": "0.00100280",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 31.71127045239581,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PtFCWFYVSANEyEBufjNUQj5EnXkitT8P4r",
       "message_nets": "nostr,smsg",
       "networks": [
         "nostr",
@@ -16305,237 +16647,6 @@
       "highest_bid": null
     },
     {
-      "msg_id": "000000006b3373eab8fc1dab56b2b005095f6064dcc49a0c45999d44",
-      "timestamp": 1798534122,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "PART_BLIND",
-      "coin_from_id": 6,
-      "coin_to_id": 7,
-      "amount_from": 120000000000,
-      "amount_to": 74340000000,
-      "amount_from_str": "0.120000000000",
-      "amount_to_str": "743.40000000",
-      "min_bid_amount": 20000000000,
-      "min_bid_amount_str": "0.020000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 28800,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 200000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 6195.0,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Ps6RYTNPDW7SaR3UJG41dsS5HdvYEy1fLR",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b3373d271c1664aa60149306bd3ea1ea79e6df9eabca216",
-      "timestamp": 1798534098,
-      "protocol_version": 2,
-      "coin_from": "LTC",
-      "coin_to": "ETH",
-      "coin_from_id": 3,
-      "coin_to_id": 19,
-      "amount_from": 725000000,
-      "amount_to": 18748768,
-      "amount_from_str": "7.25000000",
-      "amount_to_str": "0.18748768",
-      "min_bid_amount": 1000000,
-      "min_bid_amount_str": "0.01000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 0.025860369655172414,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PmPERcGw1bYp9bjhtZGCxh2HhzaBCxtRgX",
-      "message_nets": "nostr,simplex,smsg",
-      "networks": [
-        "nostr",
-        "simplex",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b3373b947c720bc99546ba003b0431634deba7d4c4d1c8c",
-      "timestamp": 1798534073,
-      "protocol_version": 2,
-      "coin_from": "PART",
-      "coin_to": "USDC_ARC",
-      "coin_from_id": 1,
-      "coin_to_id": 21,
-      "amount_from": 10000000000,
-      "amount_to": 2000000000,
-      "amount_from_str": "100.00000000",
-      "amount_to_str": "20.00000000",
-      "min_bid_amount": 100000000,
-      "min_bid_amount_str": "1.00000000",
-      "swap_type": 7,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 0,
-      "fee_rate_to": 0,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 0.2,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "Ps1n4EoMgkywTFBWV8ffbbtUg5r4WCmX7f",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b3373aade0952f5866d3e668d2031ed87b4cef6192d191a",
-      "timestamp": 1798534058,
-      "protocol_version": 9,
-      "coin_from": "BTC",
-      "coin_to": "XMR",
-      "coin_from_id": 2,
-      "coin_to_id": 6,
-      "amount_from": 590000,
-      "amount_to": 1000000000001,
-      "amount_from_str": "0.00590000",
-      "amount_to_str": "1.000000000001",
-      "min_bid_amount": 590000,
-      "min_bid_amount_str": "0.00590000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 1000,
-      "fee_rate_to": 20000000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 3600,
-      "rate": 169.49152542389834,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PdHyXf4QRBQm8NW3GW8ow5hn995TapYjrX",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null
-    },
-    {
-      "msg_id": "000000006b337b2f6d46c4b023aa871db8fc73bc23d0bf4420ad2508",
-      "timestamp": 1798535983,
-      "protocol_version": 9,
-      "coin_from": "LTC",
-      "coin_to": "XMR",
-      "coin_from_id": 3,
-      "coin_to_id": 6,
-      "amount_from": 160000000,
-      "amount_to": 163924735838,
-      "amount_from_str": "1.60000000",
-      "amount_to_str": "0.163924735838",
-      "min_bid_amount": 1000000,
-      "min_bid_amount_str": "0.01000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 86400,
-      "fee_rate_from": 1000,
-      "fee_rate_to": 20000000,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.10245295989874999,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PrvHwJf3x1mfReKUk7cB1LSJwyQMmBQ5Bh",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b3378b3413a5d9858bb8e5de08e06cd878e7bc24968892e"
-    },
-    {
-      "msg_id": "000000006b337b38b48a67df69bc7fbacff99c37af454583353c8ec9",
-      "timestamp": 1798535992,
-      "protocol_version": 9,
-      "coin_from": "XMR",
-      "coin_to": "BTC",
-      "coin_from_id": 6,
-      "coin_to_id": 2,
-      "amount_from": 3000000000000,
-      "amount_to": 2478603,
-      "amount_from_str": "3.000000000000",
-      "amount_to_str": "0.02478603",
-      "min_bid_amount": 2000000000000,
-      "min_bid_amount_str": "2.000000000000",
-      "swap_type": 5,
-      "lock_type": 2,
-      "lock_value": 14400,
-      "fee_rate_from": 20000000,
-      "fee_rate_to": 2469,
-      "amount_negotiable": true,
-      "rate_negotiable": false,
-      "auto_accept_type": 1,
-      "time_valid": 600,
-      "rate": 0.00826201,
-      "proof_address": "",
-      "has_proof": false,
-      "addr_from": "PaBaZ16wNvfcp3uw9oc8dVTowmqCaz545k",
-      "message_nets": "nostr,smsg",
-      "networks": [
-        "nostr",
-        "smsg"
-      ],
-      "seen_on": [
-        "nostr"
-      ],
-      "bid_count": 0,
-      "highest_bid": null,
-      "repost_of": "000000006b3379d33f159bea87b13930b7f89ca10bf8b41439aac20b"
-    },
-    {
       "msg_id": "000000006b334a0dce7151bdd10a14d43d481db897b0f6b6c4e4cd18",
       "timestamp": 1798523405,
       "protocol_version": 9,
@@ -16572,6 +16683,309 @@
       ],
       "bid_count": 0,
       "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b30da62e4701202b3252004a9929debbaebb66326b1c248",
+      "timestamp": 1798363746,
+      "protocol_version": 1,
+      "coin_from": "BTC",
+      "coin_to": "XMR",
+      "coin_from_id": 2,
+      "coin_to_id": 6,
+      "amount_from": 50000,
+      "amount_to": 1000000000,
+      "amount_from_str": "0.00050000",
+      "amount_to_str": "0.001000000000",
+      "min_bid_amount": 0,
+      "min_bid_amount_str": "0.00000000",
+      "swap_type": 0,
+      "lock_type": 0,
+      "lock_value": 0,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": false,
+      "rate_negotiable": false,
+      "auto_accept_type": 0,
+      "time_valid": 600,
+      "rate": 2.0,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PgTfpGmwtXppGVrNUAdJicKAVErZBEK2xo",
+      "message_nets": "nostr",
+      "networks": [
+        "nostr"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337994885445f87e2e0880168890c72115b842adca3fbc",
+      "timestamp": 1798535572,
+      "protocol_version": 9,
+      "coin_from": "LTC",
+      "coin_to": "XMR",
+      "coin_from_id": 3,
+      "coin_to_id": 6,
+      "amount_from": 746926100,
+      "amount_to": 753406057380,
+      "amount_from_str": "7.46926100",
+      "amount_to_str": "0.753406057380",
+      "min_bid_amount": 100000000,
+      "min_bid_amount_str": "1.00000000",
+      "swap_type": 5,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 1000,
+      "fee_rate_to": 20000000,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 1800,
+      "rate": 0.10086754999992636,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PfMiZvVdFxLztdFGZbUXwgRKQXM82XnuD8",
+      "message_nets": "nostr",
+      "networks": [
+        "nostr"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337556f221fbc0d8510597a2acf766d598d49524b0c5ca",
+      "timestamp": 1798534486,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "USDC_ARC",
+      "coin_from_id": 6,
+      "coin_to_id": 21,
+      "amount_from": 27481300000000,
+      "amount_to": 1102073814236,
+      "amount_from_str": "27.481300000000",
+      "amount_to_str": "11020.73814236",
+      "min_bid_amount": 190800000000,
+      "min_bid_amount_str": "0.190800000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 401.02681250013643,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PrAHUDZHnGqTc7H8RT4e2H9Ht2E6kKCV59",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337554cc78ec65e29d8ca8b33bfc18b6c37557731e7833",
+      "timestamp": 1798534484,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "USDC_ARC",
+      "coin_from_id": 6,
+      "coin_to_id": 21,
+      "amount_from": 190800000000,
+      "amount_to": 7706347605,
+      "amount_from_str": "0.190800000000",
+      "amount_to_str": "77.06347605",
+      "min_bid_amount": 25500000000,
+      "min_bid_amount_str": "0.025500000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 403.89662500000003,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PuLnGspeZm8GKZmnpE6HpQeVSaXNMDv2Fc",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b33754e8036074c92c1d2a2e2cda276881baa7ec7c23da7",
+      "timestamp": 1798534478,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "USDT0_STABLE",
+      "coin_from_id": 6,
+      "coin_to_id": 20,
+      "amount_from": 27481300000000,
+      "amount_to": 1102811674637,
+      "amount_from_str": "27.481300000000",
+      "amount_to_str": "11028.11674637",
+      "min_bid_amount": 190800000000,
+      "min_bid_amount_str": "0.190800000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 401.29530795013335,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PgRbzCBLH6pEvGnX17tgYh2ohTtaaRv5ke",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b33754c9440eeecff1f6c05b906a9959af4ec994c0ad3e5",
+      "timestamp": 1798534476,
+      "protocol_version": 2,
+      "coin_from": "XMR",
+      "coin_to": "USDT0_STABLE",
+      "coin_from_id": 6,
+      "coin_to_id": 20,
+      "amount_from": 190800000000,
+      "amount_to": 7701758389,
+      "amount_from_str": "0.190800000000",
+      "amount_to_str": "77.01758389",
+      "min_bid_amount": 25500000000,
+      "min_bid_amount_str": "0.025500000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 403.6561000524109,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PsW1AwZ2ZfgiiL2y55mENtjvHNBnrksGQj",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b3374a2d511a2559cf1860117541d01ddae80dd88cde569",
+      "timestamp": 1798534306,
+      "protocol_version": 2,
+      "coin_from": "BTC",
+      "coin_to": "ETH",
+      "coin_from_id": 2,
+      "coin_to_id": 19,
+      "amount_from": 254799,
+      "amount_to": 8080000,
+      "amount_from_str": "0.00254799",
+      "amount_to_str": "0.08080000",
+      "min_bid_amount": 100280,
+      "min_bid_amount_str": "0.00100280",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 14400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 3600,
+      "rate": 31.71127045239581,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PtFCWFYVSANEyEBufjNUQj5EnXkitT8P4r",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null
+    },
+    {
+      "msg_id": "000000006b337b81c38b3119e92078117b7b68aeb1f0651bec32b433",
+      "timestamp": 1798536065,
+      "protocol_version": 2,
+      "coin_from": "USDC_ARC",
+      "coin_to": "XMR",
+      "coin_from_id": 21,
+      "coin_to_id": 6,
+      "amount_from": 75000000000,
+      "amount_to": 2142857142750,
+      "amount_from_str": "750.00000000",
+      "amount_to_str": "2.142857142750",
+      "min_bid_amount": 2500000000,
+      "min_bid_amount_str": "25.00000000",
+      "swap_type": 7,
+      "lock_type": 2,
+      "lock_value": 86400,
+      "fee_rate_from": 0,
+      "fee_rate_to": 0,
+      "amount_negotiable": true,
+      "rate_negotiable": false,
+      "auto_accept_type": 1,
+      "time_valid": 900,
+      "rate": 0.002857142857,
+      "proof_address": "",
+      "has_proof": false,
+      "addr_from": "PwFEtCCHUWrJ5mSEk7Md2CjkAPffyj3VNU",
+      "message_nets": "nostr,smsg",
+      "networks": [
+        "nostr",
+        "smsg"
+      ],
+      "seen_on": [
+        "nostr"
+      ],
+      "bid_count": 0,
+      "highest_bid": null,
+      "repost_of": "000000006b3377e57bb980d748d8a0af30e27da9a0ee0bf905aa2758"
     }
   ]
 }
